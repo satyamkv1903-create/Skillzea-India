@@ -1,5 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SkillZea</title>
+<title>SkillZea | Learn, Build Skills & Find Internships</title>
+<meta name="description" content="SkillZea helps students build career-ready skills, explore internships, manage courses and improve their CVs.">
+<meta name="theme-color" content="#5edcda">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -51,6 +53,73 @@ body{background:#eaf8f8}.ic{width:20px;height:20px;stroke:currentColor;fill:none
 .promo{background:linear-gradient(135deg,#e4faf9,#c6f4f1);border-radius:22px;padding:18px;margin-bottom:18px;overflow:hidden}.pt{display:flex;justify-content:space-between;align-items:center}.hand{font-family:Caveat,cursive;font-weight:700;font-size:30px;line-height:1.05}.hl{background:linear-gradient(transparent 30%,#5eeae4 30%);padding:0 8px;transform:rotate(-3deg);display:inline-block}
 .pf{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:#d3f6f4;border-radius:16px;padding:12px;margin-top:10px;font-size:12px;font-weight:500}.pf div{display:flex;gap:8px;align-items:center}.pf .ic{width:26px;height:26px}
 .foot a{display:flex;flex-direction:column;align-items:center;gap:6px}.stats .stat span{display:flex;gap:6px;align-items:center}.stats .stat .ic{width:16px;height:16px}
+
+/* SkillZea refresh: clearer hierarchy, responsive navigation and accessible controls */
+:root{--t:#5edcda;--tb:#e9f9f8;--ink:#102d32;--mut:#647b80;--bd:#dcebea;--surface:#fff;--shadow:0 10px 30px rgba(16,45,50,.06)}
+body{background:#f5fafa;color:var(--ink);line-height:1.5}
+button,.btn,a{transition:transform .16s ease,box-shadow .16s ease,background .16s ease}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(20,155,149,.28);outline-offset:2px}
+.btn{box-shadow:0 3px 0 rgba(13,42,47,.07)}
+.btn:hover{transform:translateY(-1px);box-shadow:0 7px 16px rgba(13,42,47,.12)}
+aside{background:#fff!important;border-right:1px solid var(--bd)!important;padding:24px 16px!important}
+aside a{padding:11px 13px;border-radius:12px;min-height:44px}
+aside a:hover{background:#effafa}
+aside a.on{background:var(--t)!important}
+main{padding:24px clamp(16px,2.6vw,36px)}
+.top{min-height:48px}
+.hero{border:1px solid #d6f0ee;box-shadow:none;padding:clamp(20px,3vw,32px)}
+.hero h1{letter-spacing:-.8px}
+.sec{box-shadow:var(--shadow);border-color:#e2eeee}
+.stat2,.bcard,.cert{transition:transform .18s ease,box-shadow .18s ease}
+.stat2:hover,.bcard:hover,.cert:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(16,45,50,.08)}
+.card,.bcard,.cert{background:#fff}
+.news{align-items:center;line-height:1.6}
+.row{gap:14px}
+.row .g{overflow-wrap:anywhere}
+table th{font-weight:600;color:#38565b;background:#f6fbfb}
+table tr:hover td{background:#fbfefe}
+input,select,textarea{color:var(--ink)}
+input:focus,select:focus,textarea:focus{border-color:#58c9c4;box-shadow:0 0 0 3px rgba(94,220,218,.14);outline:0}
+#toast{max-width:min(92vw,560px);text-align:center;line-height:1.4}
+.ats-panel{background:linear-gradient(135deg,#f0fbfa,#fff);border:1px solid #d8eeec;border-radius:16px;padding:14px;margin:12px 0 16px}
+.ats-panel textarea{min-height:110px;resize:vertical}
+.ats-help{font-size:12px;color:var(--mut);margin:6px 0 0}
+.ats-result{background:#f7fbfb;border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-top:9px}
+.ats-score{font-size:20px;font-weight:700;letter-spacing:-.5px}
+.ats-meter{height:9px;border-radius:99px;background:#e6eeee;overflow:hidden;margin:7px 0}
+.ats-meter i{display:block;height:100%;border-radius:99px;background:var(--t)}
+.ats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.ats-chip{padding:8px 10px;border-radius:10px;background:#fff;border:1px solid var(--bd);font-size:12px}
+.mini-label{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.admin-welcome{background:linear-gradient(120deg,#102d32,#19484d);color:#fff;border-radius:18px;padding:20px 22px;margin-bottom:16px}
+.admin-welcome p{color:#d2e7e6;margin:5px 0 0}
+.empty-state{padding:22px;border:1px dashed #cfe3e1;border-radius:14px;text-align:center;color:var(--mut);background:#fbfefe}
+@media(max-width:900px){
+ #app{grid-template-columns:1fr!important}
+ aside{position:sticky!important;top:0;z-index:8;height:auto!important;flex-direction:row!important;flex-wrap:nowrap!important;overflow-x:auto;gap:4px!important;padding:10px 12px!important;box-shadow:0 4px 14px rgba(16,45,50,.06)}
+ aside>.logo,aside>.tag,aside>.sart{display:none!important}
+ aside a{white-space:nowrap;flex:none;padding:9px 12px!important;font-size:13px!important}
+ main{padding:16px}
+ .grid{grid-template-columns:1fr!important}
+ .top{flex-wrap:wrap}
+ .top .sr{min-width:100%;order:3}
+ .stats{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(max-width:560px){
+ .hero .hart{display:none}
+ .hero h1{font-size:25px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .sec{padding:14px;border-radius:17px}
+ .sec h3{font-size:17px}
+ .row{align-items:flex-start;flex-wrap:wrap}
+ .row .g{flex-basis:calc(100% - 60px)}
+ .dur{white-space:normal}
+ .pf{grid-template-columns:1fr}
+ .cgrid{grid-template-columns:1fr}
+ .ats-grid{grid-template-columns:1fr}
+ table{min-width:680px}
+}
+
 </style>
 </head><body>
 <div id="auth"></div><div id="app" hidden></div><div id="toast"></div>
@@ -61,7 +130,7 @@ const sb=supabase.createClient(SB_URL,SB_KEY),$=s=>document.querySelector(s),v=i
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),3200)};
 const LOGO='<div class="logo">SkillZea<small>Evolve.Learn.Conquer</small></div>';
-let me,D={},resetEmail='';
+let me,D={},resetEmail='',ATS_JD='';
 const LINKS={ig:'https://instagram.com/skillzea_official',li:'https://www.linkedin.com/company/skillzea-india/posts/?viewAsMember=true',wa:'https://chat.whatsapp.com/CLEUmVkfZhGC3XXPeUQKyZ'};
 
 function authView(m='login'){
@@ -89,7 +158,7 @@ async function boot(){
  $('#auth').hidden=true;$('#app').hidden=false;me.role==='admin'?adminView():studentView();
 }
 const pub=async f=>{if(!f)return null;const p=Date.now()+'_'+f.name.replace(/[^\w.-]+/g,'_');const{error}=await sb.storage.from('public').upload(p,f);if(error){toast(error.message);return null}return sb.storage.from('public').getPublicUrl(p).data.publicUrl};
-const openCv=async path=>{const w=window.open('','_blank');const{data}=await sb.storage.from('cvs').createSignedUrl(path,300);w.location=data.signedUrl};
+const openCv=async path=>{const w=window.open('','_blank');if(!w)return toast('Allow pop-ups to open your CV');const{data,error}=await sb.storage.from('cvs').createSignedUrl(path,300);if(error||!data?.signedUrl){w.close();return toast(error?.message||'Could not open this CV')}w.location=data.signedUrl};
 const ini=s=>esc((s||'?')[0].toUpperCase());
 
 /* ---------- STUDENT ---------- */
@@ -102,7 +171,7 @@ async function studentView(){
  const q=(t,o)=>sb.from(t).select(o||'*').order('created_at',{ascending:false});
  const[a,b,c,d,e,f,g]=await Promise.all([q('opportunities'),q('batches'),q('updates').limit(3),q('cvs'),q('applications','*,opportunities(title,company),cvs(name)'),q('enrollments','*,batches(*)'),q('certificates','*,batches(course_name)')]);
  D={opps:a.data||[],batches:b.data||[],ups:c.data||[],cvs:(d.data||[]).filter(x=>x.user_id===me.id),apps:e.data||[],enr:(f.data||[]).filter(x=>x.user_id===me.id),certs:(g.data||[]).filter(x=>x.user_id===me.id)};
- const nm=esc(me.name.split(' ')[0]),stat=(h,i,n,l)=>`<a class=stat2 href="${h}"><i class=ib>${ic(i)}</i><b>${n}</b><span class=lbl>${l}<i class=ca>${ic('arrow')}</i></span></a>`;
+ const nm=esc((me.name||'Student').split(' ')[0]),stat=(h,i,n,l)=>`<a class=stat2 href="${h}"><i class=ib>${ic(i)}</i><b>${n}</b><span class=lbl>${l}<i class=ca>${ic('arrow')}</i></span></a>`;
  $('#app').innerHTML=`<aside>${LOGO}<div style="height:14px"></div>
  <a class=on href="#top">${ic('home')}Dashboard</a><a href="#mine">${ic('book')}My Batches</a><a href="#certs">${ic('award')}Certificates</a><a href="#opps">${ic('briefcase')}Internships</a><a href="#cvs">${ic('file')}My CVs & ATS</a><a href="#about">${ic('msg')}Contact Us</a>
  <div class=tag>Better<br>Skills<br>Bigger<br>Dreams</div><div class=sart>${art('#4ee6e0',175)}</div></aside>
@@ -114,12 +183,23 @@ async function studentView(){
   <div class=hero><div><h1>Hey ${nm},<br>Keep going!</h1><p>Every course, every step, brings you closer to your bigger dreams.</p></div><div class=hart><span class=hw>Learn<br>Grow<br>Achieve</span>${art('#4ee6e0',230)}</div></div>
   <div class=sec id=mine>${hd('book','My Enrolled Batches')}<div class=cards>${D.enr.map(enrCard).join('')||'<p class=mut>You are not enrolled in a batch yet. Check upcoming batches below.</p>'}</div></div>
   <div class=sec id=batches>${hd('rocket','Upcoming Batches')}<div class=cards id=bl>${D.batches.map(batchCard).join('')||'<p class=mut>No batch announced yet. Check back soon!</p>'}</div></div>
-  <div class=sec id=opps>${hd('briefcase','Available Internships')}<div class=tabs>${['All','Paid','Stipend','Unpaid'].map(x=>`<button class="${x==='All'?'on':''}" onclick="setF('${x}',this)">${x}</button>`).join('')}</div><div id=ol>${oppList()}</div></div>
+  <div class=sec id=opps>${hd('briefcase','Internships & Opportunities')}<div class=tabs>${['All','Paid','Stipend','Unpaid'].map(x=>`<button class="${x==='All'?'on':''}" onclick="setF('${x}',this)">${x}</button>`).join('')}</div><div id=ol>${oppList()}</div></div>
  </div><div>
   <div class=stats style="grid-template-columns:repeat(3,1fr);margin-bottom:18px">${stat('#mine','book',D.enr.length,'Enrolled Batches')}${stat('#certs','award',D.certs.length,'Certificates Earned')}${stat('#apps','briefcase',D.apps.length,'Applied Internships')}</div>
   <div class=sec id=certs>${hd('award','My Certificates')}<div class=cgrid>${D.certs.map(c=>`<div class=cert><div class=top><div class=ci>${ic('award')}</div><div><b>${esc(c.title)}</b><br><small class=mut>Issued on ${new Date(c.issued_on).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</small></div></div><button class="btn dk sm" onclick="dlCert('${c.id}')">Download</button></div>`).join('')||'<p class=mut style="grid-column:1/-1">Certificates issued after you complete a batch will appear here.</p>'}</div></div>
   <div class=promo><div class=pt><div class=hand>Turn<br>Your Learning<br>Into<br><span class=hl>Opportunities</span></div>${art('#7db7f2',160)}</div><div class=pf><div>${ic('rocket')}<span>Learn<br>From Experts</span></div><div>${ic('briefcase')}<span>Get Industry<br>Ready</span></div><div>${ic('chart')}<span>Build Your<br>Future</span></div></div></div>
-  <div class=sec id=cvs>${hd('file','My CVs & ATS Score')}<input type=file id=cvf accept=".pdf,.doc,.docx"><button class="btn sm" onclick=upCv()>Upload CV</button><div style="margin-top:10px">${D.cvs.map(cvRow).join('')||'<p class=mut>Upload your CV (PDF works best for ATS score).</p>'}</div></div>
+  <div class=sec id=cvs>${hd('file','CV Studio & ATS-style Review')}
+  <div class=ats-panel>
+   <b>Get a role-specific CV review</b>
+   <p class=mut style="margin:4px 0 8px">Paste the job description you're targeting. SkillZea will compare your CV's extracted text with the role requirements and highlight gaps.</p>
+   <textarea id=atsjd placeholder="Paste the job description here (responsibilities, required skills, qualifications)...">${esc(ATS_JD)}</textarea>
+   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn sm dk" onclick="saveAtsJd()">Save job description</button><button class="btn sm" onclick="clearAtsJd()">Clear</button></div>
+   <p class=ats-help>Review covers keyword relevance, core sections, measurable impact, experience evidence and text readability. It is an advisory checklist, not a real employer ATS decision or a hiring guarantee.</p>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><input type=file id=cvf accept=".pdf,application/pdf" style="max-width:360px"><button class="btn sm" onclick=upCv()>Upload PDF CV</button></div>
+  <p class=ats-help>For reliable text extraction, upload a selectable-text PDF. Scanned image PDFs may not be readable. DOC/DOCX uploads are not supported by this browser-based reviewer.</p>
+  <div style="margin-top:10px">${D.cvs.map(cvRow).join('')||'<p class=mut>Upload your first CV to get started.</p>'}</div>
+ </div>
   <div class=sec id=apps>${hd('check','My Applications')}${D.apps.map(x=>`<div class=row><div class=g><b>${esc(x.opportunities?.title)}</b><br><small class=mut>${esc(x.opportunities?.company)} • CV: ${esc(x.cvs?.name||'deleted CV')} • ${new Date(x.created_at).toLocaleDateString()}</small></div></div>`).join('')||'<p class=mut>You haven\'t applied yet.</p>'}</div>
  </div></div>
  <div class=sec id=about><h3>About, Contact & Community</h3><div class=foot>
@@ -129,7 +209,7 @@ async function studentView(){
 const enrCard=e=>{const b=e.batches||{},p=e.progress||0;return `<div class=bcard><div class=ban2><span>${esc(b.course_name)}</span>${ic('chart')}</div><b>${esc(b.course_name)}</b><br><small class=mut>Batch ${new Date(b.start_date||e.created_at).getFullYear()}</small><div class=pr><div class=bar><i style="width:${p}%"></i></div><small>${p}%</small></div><button class="btn sm" onclick="${b.learn_link?`window.open('${esc(b.learn_link)}','_blank')`:`toast('Your mentor will share the learning link soon')`}">Continue Learning ${ic('arrow')}</button></div>`};
 const batchCard=b=>`<div class=bcard><div class=ban2><span>${esc(b.course_name)}</span>${ic('book')}</div><b>${esc(b.course_name)}</b><br><small class=mut>Mentor: ${esc(b.mentor_name)}</small><br><small class=mut>${esc(b.duration)} • ₹${esc(b.price)}${b.start_date?' • Starts '+esc(b.start_date):''}</small><p class=mut>${esc(b.mentor_about)}</p>${b.mentor_cv_url?`<a class=lnk target=_blank href="${esc(b.mentor_cv_url)}">Mentor CV</a>`:''}<button class=btn onclick="window.open('${esc(b.form_link)}','_blank')">Enroll now ${ic('arrow')}</button></div>`;
 const oppRow=o=>{const ap=(D.apps||[]).some(x=>x.opportunity_id===o.id);return `<div class=row><div class=lg>${o.logo_url?`<img class=lg src="${esc(o.logo_url)}">`:ini(o.company)}</div><div class=g><b>${esc(o.title)}</b>${(Date.now()-new Date(o.created_at))<6048e5?' <span class=pill style="background:#5eeae4">New</span>':''}<br><small class=mut>${esc(o.company)} • ${esc(o.location)}</small></div><span class=dur>${ic('cal')}${esc(o.duration)}</span><span class=pill>${esc(o.pay_type)}</span>${ap?`<button class="btn sm dk" disabled style="opacity:.75;cursor:default">Applied</button>`:`<button class="btn sm" onclick="applyOpen('${o.id}')">Apply Now ${ic('arrow')}</button>`}</div>`};
-const cvRow=c=>`<div class=row><div class=g><a class=lnk onclick="openCv('${esc(c.path)}')">${esc(c.name)}</a>${c.ats_score!=null?`<div class=bar><i style="width:${c.ats_score}%;background:${c.ats_score>=70?'#2bc48a':c.ats_score>=50?'#f5b83d':'#ef6b6b'}"></i></div><small class=mut>ATS score: <b>${c.ats_score}/100</b></small><br><small class=mut>${esc(c.ats_feedback)}</small>`:''}</div><button class="btn sm dk" onclick="ats('${c.id}',this)">ATS score</button><button class="btn sm" onclick="delCv('${c.id}')">Delete</button></div>`;
+const cvRow=c=>`<div class=row data-cv-result="${c.id}"><div class=g><a class=lnk onclick="openCv('${esc(c.path)}')">${esc(c.name)}</a>${c.ats_score!=null?`<div class=ats-result><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class=mini-label>CV review score</span><span class=ats-score>${c.ats_score}/100</span></div><div class=ats-meter><i style="width:${c.ats_score}%"></i></div><small class=mut>${esc((c.ats_feedback||'').slice(0,220))}${(c.ats_feedback||'').length>220?'…':''}</small><br><a class=lnk onclick="showAtsDetails('${c.id}')">View review details</a></div>`:''}</div><button class="btn sm dk" onclick="ats('${c.id}',this)">${c.ats_score==null?'Review CV':'Review again'}</button><button class="btn sm" onclick="delCv('${c.id}')">Delete</button></div>`;
 function dlCert(id){const c=D.certs.find(x=>x.id===id),W=1600,H=1130,k=document.createElement('canvas');k.width=W;k.height=H;const x=k.getContext('2d');
  x.fillStyle='#fff';x.fillRect(0,0,W,H);x.strokeStyle='#4ee6e0';x.lineWidth=18;x.strokeRect(40,40,W-80,H-80);x.strokeStyle='#0d2a2f';x.lineWidth=3;x.strokeRect(70,70,W-140,H-140);x.textAlign='center';
  const T=(t,y,sz,col,w)=>{x.fillStyle=col;x.font=`${w} ${sz}px Poppins,Arial,sans-serif`;x.fillText(t,W/2,y)};
@@ -138,14 +218,18 @@ function dlCert(id){const c=D.certs.find(x=>x.id===id),W=1600,H=1130,k=document.
  T(c.title,840,c.title.length>35?38:52,'#0d2a2f',600);T('Issued on '+new Date(c.issued_on).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}),960,28,'#6b7f83',400);T('Certificate ID: SZ-'+c.id.slice(0,8).toUpperCase(),1010,24,'#6b7f83',400);
  k.toBlob(b=>{const l=document.createElement('a');l.href=URL.createObjectURL(b);l.download='SkillZea_Certificate.png';l.click()})}
 let F='All';
-const oppList=(t='')=>{t=t.toLowerCase();const ap=o=>D.apps.some(x=>x.opportunity_id===o.id);return D.opps.filter(o=>(F==='All'||o.pay_type===F)&&(o.title+o.company).toLowerCase().includes(t)).sort((a,b)=>ap(a)-ap(b)).map(oppRow).join('')||'<p class=mut>No opportunities found.</p>'};
+const oppList=(t='')=>{t=t.toLowerCase();const ap=o=>D.apps.some(x=>x.opportunity_id===o.id);return D.opps.filter(o=>(F==='All'||o.pay_type===F)&&((o.title||'')+' '+(o.company||'')).toLowerCase().includes(t)).sort((a,b)=>ap(a)-ap(b)).map(oppRow).join('')||'<p class=mut>No opportunities found.</p>'};
 function setF(x,b){F=x;b.parentNode.querySelectorAll('button').forEach(y=>y.classList.remove('on'));b.classList.add('on');$('#ol').innerHTML=oppList()}
-function find(t){t=t.toLowerCase();$('#ol').innerHTML=oppList(t);$('#bl').innerHTML=D.batches.filter(b=>(b.course_name+b.mentor_name).toLowerCase().includes(t)).map(batchCard).join('')}
+function find(t){t=t.toLowerCase();$('#ol').innerHTML=oppList(t);$('#bl').innerHTML=D.batches.filter(b=>((b.course_name||'')+' '+(b.mentor_name||'')).toLowerCase().includes(t)).map(batchCard).join('')}
 async function upCv(){
- const f=$('#cvf').files[0];if(!f)return toast('Choose a file first');
+ const f=$('#cvf').files[0];if(!f)return toast('Choose a PDF file first');
+ if(f.type!=='application/pdf'&&!f.name.toLowerCase().endsWith('.pdf'))return toast('Please upload a PDF CV.');
+ if(f.size>5*1024*1024)return toast('Please keep your CV under 5 MB.');
  const path=`${me.id}/${Date.now()}_${f.name.replace(/[^\w.-]+/g,'_')}`;
- let r=await sb.storage.from('cvs').upload(path,f);if(r.error)return toast(r.error.message);
- r=await sb.from('cvs').insert({user_id:me.id,name:f.name,path});r.error?toast(r.error.message):(toast('CV uploaded'),studentView())}
+ let r=await sb.storage.from('cvs').upload(path,f,{contentType:'application/pdf',upsert:false});if(r.error)return toast(r.error.message);
+ r=await sb.from('cvs').insert({user_id:me.id,name:f.name,path});
+ if(r.error){await sb.storage.from('cvs').remove([path]);return toast(r.error.message)}
+ toast('CV uploaded successfully');studentView()}
 function applyOpen(id){
  const o=D.opps.find(x=>x.id===id);if(D.apps.some(x=>x.opportunity_id===id))return toast('You have already applied here');if(!D.cvs.length)return toast('Upload a CV first');
  const m=document.createElement('div');m.className='mod';
@@ -154,25 +238,102 @@ function applyOpen(id){
  $('#go').onclick=async()=>{const w=window.open('','_blank');
   const{error}=await sb.from('applications').insert({user_id:me.id,opportunity_id:id,cv_id:$('#pick').value});
   if(error){w.close();return toast(error.message)}w.location=o.apply_link;m.remove();studentView()}}
-const SK='communication|teamwork|leadership|excel|word|powerpoint|ms office|python|java|sql|html|css|javascript|canva|photoshop|seo|content writing|copywriting|social media|marketing|research|analysis|analytics|public speaking|management|problem solving|time management|google sheets|data analysis|presentation|editing|design|figma|react|power bi|tableau|customer service|negotiation|event|project management'.split('|');
-const AV='led|built|managed|created|designed|developed|organized|organised|launched|improved|increased|analyzed|analysed|coordinated|conducted|delivered|implemented|wrote|achieved|initiated|trained|presented|researched|supported|handled|planned|executed'.split('|');
-function scoreCv(t){
- const L=t.toLowerCase(),has=r=>r.test(L),cnt=l=>l.filter(k=>new RegExp('\\b'+k+'\\b').test(L)).length,sc=(n,full,max)=>Math.round(Math.min(n/full,1)*max);
- const words=L.split(/\s+/).filter(Boolean).length,miss=[];let s=0;
- const add=(ok,pts,msg)=>{if(ok)s+=pts;else miss.push(msg)};
- add(/[\w.+-]+@[\w-]+\.[\w.]+/.test(L),6,'email');
- add(/\+?\d[\d\s-]{8,}\d/.test(L),5,'phone number');
- add(/linkedin|github|portfolio/.test(L),4,'LinkedIn/portfolio link');
- add(has(/education|academic|qualification/),6,'Education section');
- add(has(/skills|competenc/),6,'Skills section');
- add(has(/experience|internship|employment/),7,'Experience/Internship section');
- add(has(/projects?|achievements?/),6,'Projects section');
- const k=cnt(SK);s+=sc(k,8,15);if(k<8)miss.push('more relevant skills');
- const n=(t.match(/\d+\s?%|\b\d{2,}\b/g)||[]).length;s+=sc(n,8,15);if(n<8)miss.push('numbers/results');
- const v=cnt(AV);s+=sc(v,6,10);if(v<6)miss.push('action verbs');
- s+=words>=250&&words<=900?10:words>=150&&words<=1200?6:2;if(words<250||words>900)miss.push(words<250?'more detail':'shorter length');
- const b=(t.match(/[•●▪◦‣]/g)||[]).length;s+=sc(b,8,10);if(b<8)miss.push('bullet points');
- return{score:Math.min(100,s),tips:miss.length?'Improve: '+miss.slice(0,4).join(', '):'Well structured'};
+// ATS-style CV review: transparent, role-aware checks rather than a fake "ATS pass".
+const ATS_STOP=new Set(('a an the and or but for to of in on at by with from as is are be this that these those will can should must have has had your you our their they it its we who what when where how about into over under across per plus etc role job work team candidate experience years year preferred required requirements responsibility responsibilities qualifications qualification skills skill ability abilities knowledge familiar strong good excellent including using use used').split(/\s+/));
+const ATS_SKILLS=('communication|written communication|verbal communication|stakeholder management|teamwork|leadership|problem solving|critical thinking|time management|project management|people management|client management|customer service|research|market research|data analysis|business analysis|financial analysis|excel|advanced excel|powerpoint|google sheets|sql|python|java|javascript|html|css|react|power bi|tableau|statistics|financial modelling|accounting|budgeting|forecasting|seo|sem|content writing|copywriting|content strategy|social media|performance marketing|digital marketing|brand management|campaign management|email marketing|crm|sales|business development|negotiation|public speaking|presentation|canva|figma|photoshop|video editing|graphic design|event management|operations|strategy|market sizing|report writing|policy research|economics|consulting').split('|');
+const ATS_ACTION=/\b(led|built|managed|created|designed|developed|organised|organized|launched|improved|increased|reduced|analysed|analyzed|coordinated|conducted|delivered|implemented|wrote|achieved|initiated|trained|presented|researched|executed|streamlined|generated|negotiated|automated|optimised|optimized|supported|planned|secured|raised|grew|produced|oversaw)\b/gi;
+function saveAtsJd(){ATS_JD=$('#atsjd')?.value.trim()||'';toast(ATS_JD?'Job description saved for this session.':'No job description entered. General CV review will be used.')}
+function clearAtsJd(){ATS_JD='';if($('#atsjd'))$('#atsjd').value='';toast('Job description cleared')}
+function cleanWords(s){return (s.toLowerCase().match(/[a-z][a-z0-9+#.-]{1,}/g)||[]).filter(w=>!ATS_STOP.has(w))}
+function extractKeywords(jd){
+ const raw=jd.toLowerCase(),phrases=ATS_SKILLS.filter(k=>raw.includes(k));
+ const freq={};cleanWords(jd).forEach(w=>{if(w.length>2)freq[w]=(freq[w]||0)+1});
+ const words=Object.entries(freq).filter(([w,n])=>n>=1&&w.length>=4).sort((a,b)=>b[1]-a[1]).slice(0,18).map(x=>x[0]);
+ return [...new Set([...phrases,...words])].slice(0,24);
+}
+function scoreCv(t,jd=''){
+ const text=t.replace(/\u00a0/g,' '),L=text.toLowerCase(),lines=text.split(/\n+/).map(x=>x.trim()).filter(Boolean);
+ const words=cleanWords(L),wordCount=(text.match(/\b[\w+#.-]+\b/g)||[]).length;
+ const has=r=>r.test(L),hits=arr=>arr.filter(k=>new RegExp('(^|[^a-z0-9])'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^a-z0-9]|$)','i').test(L));
+ const sections=[
+  ['Contact details',/[\w.+-]+@[\w-]+\.[\w.-]+/.test(L)||/\+?\d[\d\s().-]{8,}\d/.test(L)],
+  ['Education',/\b(education|academic background|qualification|university|college)\b/.test(L)],
+  ['Experience',/\b(experience|employment|internship|professional experience|work history)\b/.test(L)],
+  ['Skills',/\b(skills|technical skills|core competencies|competencies)\b/.test(L)],
+  ['Projects',/\b(projects|selected projects|academic projects)\b/.test(L)],
+  ['Achievements',/\b(achievements|awards|certifications|certificates)\b/.test(L)]
+ ];
+ const sectionScore=Math.round(sections.filter(x=>x[1]).length/sections.length*18);
+ const email=/[\w.+-]+@[\w-]+\.[\w.-]+/.test(L),phone=/\+?\d[\d\s().-]{8,}\d/.test(L),links=/linkedin|github|portfolio|behance|website/.test(L);
+ const contactScore=(email?4:0)+(phone?3:0)+(links?3:0);
+ const jdTerms=jd.trim()?extractKeywords(jd):ATS_SKILLS.filter(k=>L.includes(k)).slice(0,15);
+ const matched=hits(jdTerms),missing=jdTerms.filter(k=>!matched.includes(k));
+ const relevanceScore=jd.trim()?Math.round(matched.length/Math.max(1,jdTerms.length)*30):Math.min(30,Math.round(hits(ATS_SKILLS).length/10*30));
+ const actionCount=(text.match(ATS_ACTION)||[]).length;
+ const quantified=(text.match(/(?:\b\d+(?:[.,]\d+)?%|\b\d+(?:[.,]\d+)?\s?(?:k|m| lakh|lakhs|crore|hrs?|hours?|days?|weeks?|months?|users?|clients?|students?|projects?|posts?|leads?|revenue|sales|views|followers)\b)/gi)||[]).length;
+ const impactScore=Math.min(15,Math.round(Math.min(quantified,5)/5*9+Math.min(actionCount,6)/6*6));
+ const bulletCount=(text.match(/[•●▪◦‣]/g)||[]).length+lines.filter(x=>/^[-*]\s/.test(x)).length;
+ const evidenceScore=Math.min(10,Math.round(Math.min(bulletCount,8)/8*5+Math.min(actionCount,5)/5*5));
+ let readability=0;
+ if(wordCount>=250&&wordCount<=850)readability+=6;else if(wordCount>=150&&wordCount<=1100)readability+=4;else readability+=1;
+ if(lines.length>=12&&lines.length<=90)readability+=2;
+ if(!/(.)\1{7,}/.test(text))readability+=2;
+ const total=Math.min(100,contactScore+sectionScore+relevanceScore+impactScore+evidenceScore+readability+5);
+ const improvements=[];
+ if(!email)improvements.push('Add a professional email address');
+ if(!phone)improvements.push('Add a reachable phone number');
+ if(!links)improvements.push('Add a LinkedIn profile or relevant portfolio');
+ sections.filter(x=>!x[1]).forEach(x=>improvements.push('Add a clear '+x[0]+' section'));
+ if(jd.trim()&&missing.length)improvements.push('Work relevant keywords into genuine evidence: '+missing.slice(0,8).join(', '));
+ if(quantified<2)improvements.push('Add measurable outcomes (%, volume, time, reach or revenue)');
+ if(actionCount<3)improvements.push('Start experience bullets with specific action verbs');
+ if(bulletCount<4)improvements.push('Use concise, scannable achievement bullets');
+ if(wordCount<250)improvements.push('Add relevant detail to demonstrate experience and projects');
+ if(wordCount>850)improvements.push('Tighten the CV and prioritise the most relevant information');
+ const breakdown=[
+  ['Contact & links',contactScore,10],
+  ['Core sections',sectionScore,18],
+  ['Role relevance',relevanceScore,30],
+  ['Evidence & impact',impactScore,15],
+  ['Experience bullets',evidenceScore,10],
+  ['Readability',readability,10],
+  ['Text extraction',7,7]
+ ];
+ return {score:total,breakdown,matched:matched.slice(0,12),missing:missing.slice(0,12),improvements:improvements.slice(0,8),wordCount,hasJd:!!jd.trim()};
+}
+function atsFeedback(j){
+ const top=j.improvements.slice(0,5);
+ return (j.hasJd?'Role-targeted':'General')+' CV review | '+j.breakdown.map(x=>x[0]+': '+x[1]+'/'+x[2]).join('; ')+' | '+(top.length?'Next steps: '+top.join('; '):'No major gaps detected by these checks.');
+}
+async function delCv(id){const c=D.cvs.find(x=>x.id===id);if(!confirm('Delete this CV? This cannot be undone.'))return;
+ const{error}=await sb.from('cvs').delete().eq('id',id);if(error)return toast(error.message);
+ const{error:storageError}=await sb.storage.from('cvs').remove([c.path]);
+ if(storageError)toast('CV record deleted, but its file could not be removed: '+storageError.message);else toast('CV deleted');
+ studentView()}
+async function pdfText(blob){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const pdf=await pdfjsLib.getDocument({data:await blob.arrayBuffer()}).promise;let t='';for(let i=1;i<=Math.min(pdf.numPages,4);i++){t+=(await(await pdf.getPage(i)).getTextContent()).items.map(x=>x.str).join(' ')+'\n'}return t}
+async function ats(id,btn){
+ const c=D.cvs.find(x=>x.id===id);if(!c)return toast('CV not found');
+ if(!c.name.toLowerCase().endsWith('.pdf'))return toast('Upload a PDF file for CV review.');
+ const old=btn.textContent;btn.textContent='Reviewing...';btn.disabled=true;
+ try{
+  const{data,error}=await sb.storage.from('cvs').download(c.path);if(error)throw error;
+  const text=await pdfText(data);
+  if(text.trim().length<80)throw Error('We could not extract enough text. Export your CV as a text-based PDF instead of a scanned image.');
+  const jd=$('#atsjd')?.value.trim()||ATS_JD;
+  if(jd)ATS_JD=jd;
+  const result=scoreCv(text,jd),feedback=atsFeedback(result);
+  const{error:saveError}=await sb.from('cvs').update({ats_score:result.score,ats_feedback:feedback}).eq('id',id);
+  if(saveError)throw saveError;
+  toast('CV review complete');studentView();
+  setTimeout(()=>{const el=document.querySelector(`[data-cv-result="${id}"]`);if(el)el.scrollIntoView({behavior:'smooth',block:'center'})},120);
+ }catch(e){toast(e.message||'Could not review this CV.');btn.textContent=old;btn.disabled=false}
+}
+function showAtsDetails(id){
+ const c=D.cvs.find(x=>x.id===id);if(!c)return;
+ const feedback=c.ats_feedback||'Run a review to see recommendations.';
+ const m=document.createElement('div');m.className='mod';
+ m.innerHTML=`<div style="max-height:85vh;overflow:auto;width:min(560px,92vw)"><h3>CV review details</h3><p class=mut>${esc(c.name)}</p><div class=ats-result><div class=mini-label>Saved review</div><p style="white-space:pre-wrap;line-height:1.7">${esc(feedback)}</p></div><p class=ats-help>These checks are advisory. Different employers configure different ATS platforms and screening criteria.</p><button class=btn dk onclick="this.closest('.mod').remove()">Close</button></div>`;
+ document.body.append(m);
 }
 async function delCv(id){const c=D.cvs.find(x=>x.id===id);if(!confirm('Delete this CV? This cannot be undone.'))return;
  const{error}=await sb.from('cvs').delete().eq('id',id);if(error)return toast(error.message);
@@ -203,7 +364,7 @@ async function adminView(t='ov'){
  const B=$('#ab');
  if(t==='ov'){
   const cnt=A.o.map(x=>({x,n:A.a.filter(y=>y.opportunity_id===x.id).length})).sort((m,n)=>n.n-m.n).slice(0,5),mx=Math.max(1,...cnt.map(y=>y.n));
-  B.innerHTML=`<div class=stats style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:18px">${st(A.p.length,'Students')}${st(A.c.length,'CVs uploaded')}${st(A.a.length,'Applications')}${st(A.o.length,'Opportunities')}${st(A.b.length,'Courses')}</div>
+  B.innerHTML=`<div class=admin-welcome><b style="font-size:19px">Welcome to your SkillZea control room</b><p>Track student activity, manage opportunities and keep learning programmes moving.</p></div><div class=stats style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:18px">${st(A.p.length,'Students')}${st(A.p.filter(x=>(x.status||'active')==='active').length,'Active students')}${st(A.p.filter(x=>x.status==='blocked'||x.status==='banned').length,'Restricted accounts')}${st(A.c.length,'CVs uploaded')}${st(A.a.length,'Applications')}${st(A.o.length,'Opportunities')}${st(A.b.length,'Courses')}</div>
   <div class=grid style="grid-template-columns:1fr 1fr"><div class=sec><h3>Top opportunities</h3>${cnt.map(y=>`<div class=row><div class=g><b>${esc(y.x.title)}</b> <small class=mut>${esc(y.x.company)}</small><div class=bar><i style="width:${y.n/mx*100}%"></i></div></div><span class=pill>${y.n} applied</span></div>`).join('')||'<p class=mut>Nothing yet.</p>'}</div>
   <div class=sec><h3>Recent applications</h3>${A.a.slice(0,6).map(y=>`<div class=row><div class=g><b>${esc(U(y.user_id).name)}</b> → ${esc(y.opportunities?.title)}<br><small class=mut>${esc(y.opportunities?.company)} • ${new Date(y.created_at).toLocaleDateString()}</small></div></div>`).join('')||'<p class=mut>Nothing yet.</p>'}</div></div>`}
  if(t==='users'){
