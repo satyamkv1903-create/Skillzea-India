@@ -4,7 +4,6 @@
 <meta name="theme-color" content="#5edcda">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
 :root{--t:#4ee6e0;--tb:#e6faf9;--ink:#0d2a2f;--mut:#6b7f83;--bd:#dcecec}
 *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;font-family:Poppins,sans-serif;color:var(--ink);background:#f4fbfb;font-size:14px}
@@ -133,8 +132,60 @@ input:focus,select:focus,textarea:focus{border-color:#58c9c4;box-shadow:0 0 0 3p
 #classroom button,#classroom .btn{margin:3px}
 #classroom [hidden]{display:none}
 #classroom .classroom-error{color:#99252a}
-</style></head><body>
-<div id="auth"></div><div id="app" hidden></div><div id="toast"></div>
+</style><link rel="stylesheet" href="public.css"></head><body>
+<div class="front" id="public-home">
+  <header class="front-header">
+    <div class="front-shell front-nav">
+      <a href="#public-home" aria-label="SkillZea home"><div class="logo">SkillZea<small>Evolve.Learn.Conquer</small></div></a>
+      <nav aria-label="Explore SkillZea"><a href="#explore">Explore</a><a href="#public-ats">ATS Checker</a></nav>
+      <div class="front-actions"><button class="btn front-outline" type="button" onclick="authView()">Log in</button><button class="btn dk" type="button" onclick="authView('signup')">Sign up</button></div>
+    </div>
+  </header>
+  <main>
+    <section class="front-shell front-hero">
+      <div>
+        <h1>Build skills.<br><span>Find opportunities.</span></h1>
+        <p class="front-lead">Learn with mentors, explore internships, and put your best CV forward.</p>
+        <div class="front-actions"><a class="btn dk" href="#explore">Explore SkillZea</a><a class="btn front-outline" href="#public-ats">Check my CV</a></div>
+      </div>
+      <div class="front-preview">
+        <h2>What would you like to do?</h2>
+        <a href="#courses-info"><span aria-hidden="true">↗</span><strong>Learn with a mentor</strong><span aria-hidden="true">→</span></a>
+        <a href="#internships-info"><span aria-hidden="true">↗</span><strong>Find internship opportunities</strong><span aria-hidden="true">→</span></a>
+        <a href="#public-ats"><span aria-hidden="true">↗</span><strong>Review my CV</strong><span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+    <section class="front-band" id="explore">
+      <div class="front-shell">
+        <h2>Explore SkillZea</h2>
+        <p>See how it works, then create an account when you’re ready to join a batch or apply.</p>
+        <div class="front-cards">
+          <article id="courses-info"><h3>Courses and live classes</h3><p>Learn from mentors in scheduled batches and submit assignments through your classroom.</p></article>
+          <article id="internships-info"><h3>Internships</h3><p>Browse opportunities in the student dashboard and apply with a CV from your profile.</p></article>
+          <article><h3>Certificates</h3><p>Download your course certificate once your mentor approves your work and SkillZea issues it.</p></article>
+        </div>
+      </div>
+    </section>
+    <section class="front-shell front-ats" id="public-ats">
+      <div>
+        <h2>Free CV ATS checker</h2>
+        <p>Get a score out of 100, see what affected it, and compare your CV with a job description. This is a guide to improving your CV. Employers use their own screening criteria.</p>
+        <div class="review-output" id="public-review" aria-live="polite" hidden></div>
+      </div>
+      <form class="front-form" id="public-review-form">
+        <label for="public-cv">CV PDF</label><input id="public-cv" type="file" accept=".pdf,application/pdf">
+        <p class="front-caption">Use a text-based PDF up to 5 MB and 10 pages.</p>
+        <details id="public-paste"><summary>Or paste your CV text</summary><label for="public-text">CV text</label><textarea id="public-text" rows="5" maxlength="60000"></textarea></details>
+        <label for="public-jd">Job description <span class="mut">(optional)</span></label><textarea id="public-jd" rows="4" maxlength="16000" placeholder="Paste the job requirements to check keyword coverage"></textarea>
+        <button class="btn dk" type="submit">Check my score</button>
+        <p id="public-error" role="status" class="front-caption" hidden></p>
+        <p class="front-caption">Your file and text stay in this browser during the check.</p>
+      </form>
+    </section>
+  </main>
+  <footer class="front-footer"><div class="front-shell"><span>SkillZea · Evolve.Learn.Conquer</span><a href="mailto:contact@skillzea.com">Contact SkillZea</a></div></footer>
+</div>
+<div id="auth" hidden></div><div id="app" hidden></div><div id="toast"></div>
 <dialog id="classroom" aria-labelledby="classroom-title">
 <header><h2 id="classroom-title">Classroom</h2><button class="btn sm" id="classroom-refresh">Refresh</button><button class="btn sm dk" id="classroom-close">Close</button></header>
 <p id="classroom-error" class="classroom-error" role="status" hidden></p><div id="classroom-content"></div></dialog>
@@ -149,13 +200,14 @@ let me,D={},resetEmail='',ATS_JD='';
 const LINKS={ig:'https://instagram.com/skillzea_official',li:'https://www.linkedin.com/company/skillzea-india/posts/?viewAsMember=true',wa:'https://chat.whatsapp.com/CLEUmVkfZhGC3XXPeUQKyZ'};
 
 function authView(m='login'){
- $('#app').hidden=true;$('#auth').hidden=false;
+ $('#public-home').hidden=true;$('#app').hidden=true;$('#auth').hidden=false;
+ window.scrollTo(0,0);
  const F={
  login:`<h2>Welcome back</h2><input id=e type=email placeholder="Email"><input id=p type=password placeholder="Password"><button class="btn" onclick=login()>Log in</button><p class=lnk onclick="authView('forgot')">Forgot password?</p><p class=lnk onclick="authView('signup')">New here? Create an account</p>`,
  signup:`<h2>Create your account</h2><input id=n placeholder="Full name"><input id=c placeholder="College name"><input id=co placeholder="Course (e.g. BA Psychology)"><input id=ph placeholder="Phone number"><input id=e type=email placeholder="Email"><input id=p type=password placeholder="Password (min 6 characters)"><button class="btn" onclick=signup()>Sign up</button><p class=lnk onclick="authView('login')">Already registered? Log in</p>`,
  forgot:`<h2>Reset password</h2><p class=mut>We'll email you a one-time code.</p><input id=e type=email placeholder="Email"><button class="btn" onclick=sendOtp()>Send code</button><p class=lnk onclick="authView('login')">Back to login</p>`,
  reset:`<h2>Enter the code</h2><p class=mut>Check your email for the code.</p><input id=o placeholder="Code from email"><input id=p type=password placeholder="New password"><button class="btn" onclick=doReset()>Save new password</button>`};
- $('#auth').innerHTML=`<div class=ac>${LOGO}<br>${F[m]}</div>`;
+ $('#auth').innerHTML=`<div class=ac><button class="btn sm front-outline back-explore" type=button onclick=publicView()>← Back to SkillZea</button>${LOGO}<br>${F[m]}</div>`;
 }
 async function login(){const{error}=await sb.auth.signInWithPassword({email:v('e'),password:$('#p').value});error?toast(error.message):boot()}
 async function signup(){
@@ -165,12 +217,28 @@ async function sendOtp(){resetEmail=v('e');const{error}=await sb.auth.resetPassw
 async function doReset(){
  let r=await sb.auth.verifyOtp({email:resetEmail,token:v('o'),type:'recovery'});if(r.error)return toast(r.error.message);
  r=await sb.auth.updateUser({password:$('#p').value});r.error?toast(r.error.message):(toast('Password updated'),boot())}
-const logout=async()=>{await sb.auth.signOut();authView()};
+function publicView(){
+ $('#app').hidden=true;$('#auth').hidden=true;$('#public-home').hidden=false;
+ window.scrollTo(0,0);
+}
+const logout=async()=>{
+ const{error}=await sb.auth.signOut();
+ if(error)return toast(error.message);
+ me=null;D={};ATS_JD='';$('#app').replaceChildren();publicView();
+};
 
 async function boot(){
- const{data:{session}}=await sb.auth.getSession();if(!session)return authView();
- const{data:p}=await sb.from('profiles').select('*').eq('id',session.user.id).single();me=p;if(me.status&&me.status!=='active'){await sb.auth.signOut();authView();return toast(me.status==='banned'?'This account has been permanently banned.':'Your account is blocked. Please contact SkillZea.')}
- $('#auth').hidden=true;$('#app').hidden=false;me.role==='admin'?adminView():studentView();
+ const{data:{session}}=await sb.auth.getSession();
+ if(!session)return;
+ const{data:profile,error}=await sb.from('profiles').select('*').eq('id',session.user.id).single();
+ if(error||!profile)return toast('Could not open your profile. Please try signing in again.');
+ me=profile;
+ if(me.status&&me.status!=='active'){
+  await sb.auth.signOut();me=null;publicView();
+  return toast(profile.status==='banned'?'This account has been permanently banned.':'Your account is blocked. Please contact SkillZea.');
+ }
+ $('#public-home').hidden=true;$('#auth').hidden=true;$('#app').hidden=false;
+ await (me.role==='admin'?adminView():studentView());
 }
 const pub=async f=>{if(!f)return null;const p=Date.now()+'_'+f.name.replace(/[^\w.-]+/g,'_');const{error}=await sb.storage.from('public').upload(p,f);if(error){toast(error.message);return null}return sb.storage.from('public').getPublicUrl(p).data.publicUrl};
 const openCv=async path=>{const w=window.open('','_blank');if(!w)return toast('Allow pop-ups to open your CV');const{data,error}=await sb.storage.from('cvs').createSignedUrl(path,300);if(error||!data?.signedUrl){w.close();return toast(error?.message||'Could not open this CV')}w.location=data.signedUrl};
@@ -206,11 +274,9 @@ async function studentView(){
   <div class=promo><div class=pt><div class=hand>Turn<br>Your Learning<br>Into<br><span class=hl>Opportunities</span></div>${art('#7db7f2',160)}</div><div class=pf><div>${ic('rocket')}<span>Learn<br>From Experts</span></div><div>${ic('briefcase')}<span>Get Industry<br>Ready</span></div><div>${ic('chart')}<span>Build Your<br>Future</span></div></div></div>
   <div class=sec id=cvs>${hd('file','CV Studio & ATS-style Review')}
   <div class=ats-panel>
-   <b>Get a role-specific CV review</b>
-   <p class=mut style="margin:4px 0 8px">Paste the job description you're targeting. SkillZea will compare your CV's extracted text with the role requirements and highlight gaps.</p>
-   <textarea id=atsjd placeholder="Paste the job description here (responsibilities, required skills, qualifications)...">${esc(ATS_JD)}</textarea>
-   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn sm dk" onclick="saveAtsJd()">Save job description</button><button class="btn sm" onclick="clearAtsJd()">Clear</button></div>
-   <p class=ats-help>Review covers keyword relevance, core sections, measurable impact, experience evidence and text readability. It is an advisory checklist, not a real employer ATS decision or a hiring guarantee.</p>
+   <label for=atsjd>Job description <span class=mut>(optional)</span></label>
+   <textarea id=atsjd maxlength=16000 oninput="ATS_JD=this.value" placeholder="Paste the job requirements to check keyword coverage">${esc(ATS_JD)}</textarea>
+   <p class=ats-help>Choose Check ATS score next to a saved CV. Leave this field empty for a general review.</p>
   </div>
   <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><input type=file id=cvf accept=".pdf,application/pdf" style="max-width:360px"><button class="btn sm" onclick=upCv()>Upload PDF CV</button></div>
   <p class=ats-help>For reliable text extraction, upload a selectable-text PDF. Scanned image PDFs may not be readable. DOC/DOCX uploads are not supported by this browser-based reviewer.</p>
@@ -233,7 +299,14 @@ function openLearningLink(id){
 }
 const batchCard=b=>`<div class=bcard><div class=ban2><span>${esc(b.course_name)}</span>${ic('book')}</div><b>${esc(b.course_name)}</b><br><small class=mut>Mentor: ${esc(b.mentor_name)}</small><br><small class=mut>${esc(b.duration)} • ₹${esc(b.price)}${b.start_date?' • Starts '+esc(b.start_date):''}</small><p class=mut>${esc(b.mentor_about)}</p>${b.mentor_cv_url?`<a class=lnk target=_blank href="${esc(b.mentor_cv_url)}">Mentor CV</a>`:''}<button class=btn onclick="window.open('${esc(b.form_link)}','_blank')">Enroll now ${ic('arrow')}</button></div>`;
 const oppRow=o=>{const ap=(D.apps||[]).some(x=>x.opportunity_id===o.id);return `<div class=row><div class=lg>${o.logo_url?`<img class=lg src="${esc(o.logo_url)}">`:ini(o.company)}</div><div class=g><b>${esc(o.title)}</b>${(Date.now()-new Date(o.created_at))<6048e5?' <span class=pill style="background:#5eeae4">New</span>':''}<br><small class=mut>${esc(o.company)} • ${esc(o.location)}</small></div><span class=dur>${ic('cal')}${esc(o.duration)}</span><span class=pill>${esc(o.pay_type)}</span>${ap?`<button class="btn sm dk" disabled style="opacity:.75;cursor:default">Applied</button>`:`<button class="btn sm" onclick="applyOpen('${o.id}')">Apply Now ${ic('arrow')}</button>`}</div>`};
-const cvRow=c=>`<div class=row data-cv-result="${c.id}"><div class=g><a class=lnk onclick="openCv('${esc(c.path)}')">${esc(c.name)}</a>${c.ats_score!=null?`<div class=ats-result><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class=mini-label>CV review score</span><span class=ats-score>${c.ats_score}/100</span></div><div class=ats-meter><i style="width:${c.ats_score}%"></i></div><small class=mut>${esc((c.ats_feedback||'').slice(0,220))}${(c.ats_feedback||'').length>220?'…':''}</small><br><a class=lnk onclick="showAtsDetails('${c.id}')">View review details</a></div>`:''}</div><button class="btn sm dk" onclick="ats('${c.id}',this)">${c.ats_score==null?'Review CV':'Review again'}</button><button class="btn sm" onclick="delCv('${c.id}')">Delete</button></div>`;
+const cvRow=c=>`<div class=row data-cv-result="${c.id}"><div class=g>
+ <button class="btn sm" type=button onclick="openSavedCv('${c.id}')">${esc(c.name)}</button>
+ ${c.ats_score!=null?`<div class=ats-result><span class=mini-label>CV review score</span> <strong class=ats-score>${esc(c.ats_score)}/100</strong>
+ <button class="btn sm" type=button onclick="showAtsDetails('${c.id}')">View score breakdown</button></div>`:''}
+ </div><button class="btn sm dk review-trigger" type=button onclick="ats('${c.id}',this)">${c.ats_score==null?'Check ATS score':'Check again'}</button>
+ <button class="btn sm" type=button onclick="delCv('${c.id}')">Delete</button></div>`;
+function openSavedCv(id){const file=D.cvs.find(c=>c.id===id);if(file)openCv(file.path)}
+
 let F='All';
 const oppList=(t='')=>{t=t.toLowerCase();const ap=o=>D.apps.some(x=>x.opportunity_id===o.id);return D.opps.filter(o=>(F==='All'||o.pay_type===F)&&((o.title||'')+' '+(o.company||'')).toLowerCase().includes(t)).sort((a,b)=>ap(a)-ap(b)).map(oppRow).join('')||'<p class=mut>No opportunities found.</p>'};
 function setF(x,b){F=x;b.parentNode.querySelectorAll('button').forEach(y=>y.classList.remove('on'));b.classList.add('on');$('#ol').innerHTML=oppList()}
@@ -255,116 +328,80 @@ function applyOpen(id){
  $('#go').onclick=async()=>{const w=window.open('','_blank');
   const{error}=await sb.from('applications').insert({user_id:me.id,opportunity_id:id,cv_id:$('#pick').value});
   if(error){w.close();return toast(error.message)}w.location=o.apply_link;m.remove();studentView()}}
-// ATS-style CV review: transparent, role-aware checks rather than a fake "ATS pass".
-const ATS_STOP=new Set(('a an the and or but for to of in on at by with from as is are be this that these those will can should must have has had your you our their they it its we who what when where how about into over under across per plus etc role job work team candidate experience years year preferred required requirements responsibility responsibilities qualifications qualification skills skill ability abilities knowledge familiar strong good excellent including using use used').split(/\s+/));
-const ATS_SKILLS=('communication|written communication|verbal communication|stakeholder management|teamwork|leadership|problem solving|critical thinking|time management|project management|people management|client management|customer service|research|market research|data analysis|business analysis|financial analysis|excel|advanced excel|powerpoint|google sheets|sql|python|java|javascript|html|css|react|power bi|tableau|statistics|financial modelling|accounting|budgeting|forecasting|seo|sem|content writing|copywriting|content strategy|social media|performance marketing|digital marketing|brand management|campaign management|email marketing|crm|sales|business development|negotiation|public speaking|presentation|canva|figma|photoshop|video editing|graphic design|event management|operations|strategy|market sizing|report writing|policy research|economics|consulting').split('|');
-const ATS_ACTION=/\b(led|built|managed|created|designed|developed|organised|organized|launched|improved|increased|reduced|analysed|analyzed|coordinated|conducted|delivered|implemented|wrote|achieved|initiated|trained|presented|researched|executed|streamlined|generated|negotiated|automated|optimised|optimized|supported|planned|secured|raised|grew|produced|oversaw)\b/gi;
-function saveAtsJd(){ATS_JD=$('#atsjd')?.value.trim()||'';toast(ATS_JD?'Job description saved for this session.':'No job description entered. General CV review will be used.')}
-function clearAtsJd(){ATS_JD='';if($('#atsjd'))$('#atsjd').value='';toast('Job description cleared')}
-function cleanWords(s){return (s.toLowerCase().match(/[a-z][a-z0-9+#.-]{1,}/g)||[]).filter(w=>!ATS_STOP.has(w))}
-function extractKeywords(jd){
- const raw=jd.toLowerCase(),phrases=ATS_SKILLS.filter(k=>raw.includes(k));
- const freq={};cleanWords(jd).forEach(w=>{if(w.length>2)freq[w]=(freq[w]||0)+1});
- const words=Object.entries(freq).filter(([w,n])=>n>=1&&w.length>=4).sort((a,b)=>b[1]-a[1]).slice(0,18).map(x=>x[0]);
- return [...new Set([...phrases,...words])].slice(0,24);
-}
-function scoreCv(t,jd=''){
- const text=t.replace(/\u00a0/g,' '),L=text.toLowerCase(),lines=text.split(/\n+/).map(x=>x.trim()).filter(Boolean);
- const words=cleanWords(L),wordCount=(text.match(/\b[\w+#.-]+\b/g)||[]).length;
- const has=r=>r.test(L),hits=arr=>arr.filter(k=>new RegExp('(^|[^a-z0-9])'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^a-z0-9]|$)','i').test(L));
- const sections=[
-  ['Contact details',/[\w.+-]+@[\w-]+\.[\w.-]+/.test(L)||/\+?\d[\d\s().-]{8,}\d/.test(L)],
-  ['Education',/\b(education|academic background|qualification|university|college)\b/.test(L)],
-  ['Experience',/\b(experience|employment|internship|professional experience|work history)\b/.test(L)],
-  ['Skills',/\b(skills|technical skills|core competencies|competencies)\b/.test(L)],
-  ['Projects',/\b(projects|selected projects|academic projects)\b/.test(L)],
-  ['Achievements',/\b(achievements|awards|certifications|certificates)\b/.test(L)]
- ];
- const sectionScore=Math.round(sections.filter(x=>x[1]).length/sections.length*18);
- const email=/[\w.+-]+@[\w-]+\.[\w.-]+/.test(L),phone=/\+?\d[\d\s().-]{8,}\d/.test(L),links=/linkedin|github|portfolio|behance|website/.test(L);
- const contactScore=(email?4:0)+(phone?3:0)+(links?3:0);
- const jdTerms=jd.trim()?extractKeywords(jd):ATS_SKILLS.filter(k=>L.includes(k)).slice(0,15);
- const matched=hits(jdTerms),missing=jdTerms.filter(k=>!matched.includes(k));
- const relevanceScore=jd.trim()?Math.round(matched.length/Math.max(1,jdTerms.length)*30):Math.min(30,Math.round(hits(ATS_SKILLS).length/10*30));
- const actionCount=(text.match(ATS_ACTION)||[]).length;
- const quantified=(text.match(/(?:\b\d+(?:[.,]\d+)?%|\b\d+(?:[.,]\d+)?\s?(?:k|m| lakh|lakhs|crore|hrs?|hours?|days?|weeks?|months?|users?|clients?|students?|projects?|posts?|leads?|revenue|sales|views|followers)\b)/gi)||[]).length;
- const impactScore=Math.min(15,Math.round(Math.min(quantified,5)/5*9+Math.min(actionCount,6)/6*6));
- const bulletCount=(text.match(/[•●▪◦‣]/g)||[]).length+lines.filter(x=>/^[-*]\s/.test(x)).length;
- const evidenceScore=Math.min(10,Math.round(Math.min(bulletCount,8)/8*5+Math.min(actionCount,5)/5*5));
- let readability=0;
- if(wordCount>=250&&wordCount<=850)readability+=6;else if(wordCount>=150&&wordCount<=1100)readability+=4;else readability+=1;
- if(lines.length>=12&&lines.length<=90)readability+=2;
- if(!/(.)\1{7,}/.test(text))readability+=2;
- const total=Math.min(100,contactScore+sectionScore+relevanceScore+impactScore+evidenceScore+readability+5);
- const improvements=[];
- if(!email)improvements.push('Add a professional email address');
- if(!phone)improvements.push('Add a reachable phone number');
- if(!links)improvements.push('Add a LinkedIn profile or relevant portfolio');
- sections.filter(x=>!x[1]).forEach(x=>improvements.push('Add a clear '+x[0]+' section'));
- if(jd.trim()&&missing.length)improvements.push('Work relevant keywords into genuine evidence: '+missing.slice(0,8).join(', '));
- if(quantified<2)improvements.push('Add measurable outcomes (%, volume, time, reach or revenue)');
- if(actionCount<3)improvements.push('Start experience bullets with specific action verbs');
- if(bulletCount<4)improvements.push('Use concise, scannable achievement bullets');
- if(wordCount<250)improvements.push('Add relevant detail to demonstrate experience and projects');
- if(wordCount>850)improvements.push('Tighten the CV and prioritise the most relevant information');
- const breakdown=[
-  ['Contact & links',contactScore,10],
-  ['Core sections',sectionScore,18],
-  ['Role relevance',relevanceScore,30],
-  ['Evidence & impact',impactScore,15],
-  ['Experience bullets',evidenceScore,10],
-  ['Readability',readability,10],
-  ['Text extraction',7,7]
- ];
- return {score:total,breakdown,matched:matched.slice(0,12),missing:missing.slice(0,12),improvements:improvements.slice(0,8),wordCount,hasJd:!!jd.trim()};
-}
-function atsFeedback(j){
- const top=j.improvements.slice(0,5);
- return (j.hasJd?'Role-targeted':'General')+' CV review | '+j.breakdown.map(x=>x[0]+': '+x[1]+'/'+x[2]).join('; ')+' | '+(top.length?'Next steps: '+top.join('; '):'No major gaps detected by these checks.');
-}
 async function delCv(id){const c=D.cvs.find(x=>x.id===id);if(!confirm('Delete this CV? This cannot be undone.'))return;
  const{error}=await sb.from('cvs').delete().eq('id',id);if(error)return toast(error.message);
  const{error:storageError}=await sb.storage.from('cvs').remove([c.path]);
  if(storageError)toast('CV record deleted, but its file could not be removed: '+storageError.message);else toast('CV deleted');
  studentView()}
-async function pdfText(blob){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const pdf=await pdfjsLib.getDocument({data:await blob.arrayBuffer()}).promise;let t='';for(let i=1;i<=Math.min(pdf.numPages,4);i++){t+=(await(await pdf.getPage(i)).getTextContent()).items.map(x=>x.str).join(' ')+'\n'}return t}
-async function ats(id,btn){
- const c=D.cvs.find(x=>x.id===id);if(!c)return toast('CV not found');
- if(!c.name.toLowerCase().endsWith('.pdf'))return toast('Upload a PDF file for CV review.');
- const old=btn.textContent;btn.textContent='Reviewing...';btn.disabled=true;
+function reviewMarkup(review) {
+ const terms=(label,list)=>list.length?`<h4>${label}</h4><p class="review-terms">${list.map(esc).join(', ')}</p>`:'';
+ return `<h3>${esc(review.score)}/100</h3>
+ <p>${review.matched.length||review.missing.length?'Job-targeted CV review':'General CV review'} · ${esc(review.words)} words reviewed</p>
+ <dl class="review-points">${review.breakdown.map(([label,points,max])=>`<div><dt>${esc(label)}</dt><dd>${esc(points)}/${esc(max)}</dd></div>`).join('')}</dl>
+ ${terms('Matched job keywords',review.matched)}
+ ${terms('Job keywords to check',review.missing)}
+ <h4>Suggested improvements</h4>
+ ${review.tips.length?`<ul>${review.tips.map(tip=>`<li>${esc(tip)}</li>`).join('')}</ul>`:'<p>No major gaps flagged by these checks.</p>'}`;
+}
+
+$('#public-review-form').addEventListener('submit', async event => {
+ event.preventDefault();
+ const submit=event.currentTarget.querySelector('button[type="submit"]');
+ const result=$('#public-review'), status=$('#public-error');
+ const file=$('#public-cv').files[0], pasted=v('public-text'), description=v('public-jd');
+ status.hidden=true;result.hidden=true;result.replaceChildren();submit.disabled=true;submit.textContent='Checking…';
  try{
-  const{data,error}=await sb.storage.from('cvs').download(c.path);if(error)throw error;
-  const text=await pdfText(data);
-  if(text.trim().length<80)throw Error('We could not extract enough text. Export your CV as a text-based PDF instead of a scanned image.');
-  const jd=$('#atsjd')?.value.trim()||ATS_JD;
-  if(jd)ATS_JD=jd;
-  const result=scoreCv(text,jd),feedback=atsFeedback(result);
-  const{error:saveError}=await sb.from('cvs').update({ats_score:result.score,ats_feedback:feedback}).eq('id',id);
-  if(saveError)throw saveError;
-  toast('CV review complete');studentView();
-  setTimeout(()=>{const el=document.querySelector(`[data-cv-result="${id}"]`);if(el)el.scrollIntoView({behavior:'smooth',block:'center'})},120);
- }catch(e){toast(e.message||'Could not review this CV.');btn.textContent=old;btn.disabled=false}
-}
-function showAtsDetails(id){
- const c=D.cvs.find(x=>x.id===id);if(!c)return;
- const feedback=c.ats_feedback||'Run a review to see recommendations.';
- const m=document.createElement('div');m.className='mod';
- m.innerHTML=`<div style="max-height:85vh;overflow:auto;width:min(560px,92vw)"><h3>CV review details</h3><p class=mut>${esc(c.name)}</p><div class=ats-result><div class=mini-label>Saved review</div><p style="white-space:pre-wrap;line-height:1.7">${esc(feedback)}</p></div><p class=ats-help>These checks are advisory. Different employers configure different ATS platforms and screening criteria.</p><button class=btn dk onclick="this.closest('.mod').remove()">Close</button></div>`;
- document.body.append(m);
-}
-async function delCv(id){const c=D.cvs.find(x=>x.id===id);if(!confirm('Delete this CV? This cannot be undone.'))return;
- const{error}=await sb.from('cvs').delete().eq('id',id);if(error)return toast(error.message);
- await sb.storage.from('cvs').remove([c.path]);toast('CV deleted');studentView()}
-async function pdfText(blob){const pdf=await pdfjsLib.getDocument({data:await blob.arrayBuffer()}).promise;let t='';for(let i=1;i<=Math.min(pdf.numPages,5);i++){t+=(await(await pdf.getPage(i)).getTextContent()).items.map(x=>x.str).join(' ')+'\n'}return t}
+  if(!file&&!pasted)throw new Error('Select a PDF or paste your CV text.');
+  if(file&&pasted)throw new Error('Choose one CV input. Remove the PDF or clear the pasted text.');
+  if(file&&file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf'))throw new Error('Choose a PDF file or paste your CV text.');
+  let review;
+  try{review=cvReview.analyze(file?await cvReview.extract(file):pasted,description)}
+  catch(error){if(file)$('#public-paste').open=true;throw error}
+  result.innerHTML=reviewMarkup(review);result.hidden=false;
+  result.setAttribute('tabindex','-1');result.focus();
+ }catch(error){status.textContent=error.message||'Could not read this CV. Try pasting your CV text.';status.hidden=false}
+ finally{submit.disabled=false;submit.textContent='Check my score'}
+});
+
 async function ats(id,btn){
- const c=D.cvs.find(x=>x.id===id);if(!c.name.toLowerCase().endsWith('.pdf'))return toast('ATS score works with PDF files');
- btn.textContent='Analysing...';btn.disabled=true;
- try{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-  const{data}=await sb.storage.from('cvs').download(c.path);const text=await pdfText(data);
-  if(text.trim().length<50)throw Error('No readable text found. Scanned/image CVs fail ATS too!');
-  const j=scoreCv(text);
-  await sb.from('cvs').update({ats_score:j.score,ats_feedback:j.tips}).eq('id',id);studentView()
- }catch(e){toast(e.message);btn.textContent='ATS score';btn.disabled=false}}
+ const c=D.cvs.find(item=>item.id===id);
+ if(!c)return toast('CV not found.');
+ const old=btn.textContent, userId=me.id;
+ const description=$('#atsjd')?.value.trim()??ATS_JD;
+ ATS_JD=description;
+ btn.textContent='Checking…';btn.disabled=true;
+ try{
+  const{data,error}=await sb.storage.from('cvs').download(c.path);
+  if(error)throw error;
+  const review=cvReview.analyze(await cvReview.extract(data),description);
+  if(me?.id!==userId)return;
+  const {data:saved,error:saveError}=await sb.from('cvs')
+   .update({ats_score:review.score,ats_feedback:JSON.stringify(review)}).eq('id',id).eq('user_id',userId).select('id').maybeSingle();
+  if(saveError)throw saveError;
+  if(!saved)throw new Error('This CV is no longer available.');
+  if(me?.id!==userId)return;
+  c.ats_score=review.score;c.ats_feedback=JSON.stringify(review);
+  const row=btn.closest('[data-cv-result]');
+  if(row?.isConnected){row.outerHTML=cvRow(c);showAtsDetails(id)}
+  toast('CV review saved.');
+ }catch(error){toast(error.message||'Could not review this CV.')}
+ finally{btn.textContent=old;btn.disabled=false}
+}
+
+function showAtsDetails(id){
+ const c=D.cvs.find(item=>item.id===id);
+ if(!c)return;
+ const review=cvReview.saved(c.ats_feedback);
+ const dialog=document.createElement('dialog');
+ dialog.className='review-output';
+ dialog.style.cssText='width:min(610px,calc(100% - 28px));max-height:85vh;color:var(--ink);';
+ dialog.setAttribute('aria-label','CV review details');
+ dialog.innerHTML=`<p class="mut">${esc(c.name)}</p>${review?reviewMarkup(review):`<h3>${esc(c.ats_score)}/100</h3><p>${esc(c.ats_feedback||'Run a new check to see the score breakdown.')}</p>`}
+ <p class="ats-help">Employers use their own ATS screening criteria.</p>
+ <form method="dialog"><button class="btn dk">Close</button></form>`;
+ dialog.addEventListener('close',()=>dialog.remove());
+ document.body.append(dialog);dialog.showModal();
+}
 
 /* ---------- ADMIN ---------- */
 const tabs={ov:['chart','Overview'],users:['users','Students'],apps:['check','Applications'],opps:['briefcase','Opportunities'],batches:['book','Courses'],enr:['award','Enrollments & Certificates'],ups:['bell','Updates']};
@@ -422,4 +459,4 @@ async function addOpp(){const logo=await pub($('#lg').files[0]);done(await sb.fr
 async function addBatch(){const cv=await pub($('#mc').files[0]);done(await sb.from('batches').insert({course_name:v('cn'),mentor_name:v('mn'),mentor_about:v('ma'),mentor_cv_url:cv,duration:v('cd'),price:v('cp'),start_date:v('sd')||null,form_link:v('fl'),learn_link:v('ll')||null}),'batches')}
 async function addUp(){done(await sb.from('updates').insert({text:v('ut')}),'ups')}
 async function del(t,id,tab){if(confirm('Delete this?'))done(await sb.from(t).delete().eq('id',id),tab)}
-</script><script src="classroom.js"></script><script>boot();</script></body></html>
+</script><script src="ats-checker.js"></script><script src="classroom.js"></script><script>boot();</script></body></html>

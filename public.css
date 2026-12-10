@@ -1,0 +1,70 @@
+.front{background:#f6fbfa;color:var(--ink)}
+.front a{text-decoration:none;color:inherit}
+.front-shell{width:min(1180px,calc(100% - 64px));margin:auto}
+.front-header{position:sticky;top:0;z-index:5;background:#f6fbfaf5;border-bottom:1px solid var(--bd)}
+.front-nav{min-height:84px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.front-nav .logo{font-size:29px}
+.front-nav nav,.front-actions{display:flex;align-items:center;gap:28px}
+.front-nav nav a{font-weight:600;font-size:13px;color:#315258}
+.front-nav nav a:hover,.front-footer a:hover{color:#08736d;text-decoration:underline}
+.front-actions{gap:10px}
+.front .front-outline{background:transparent;border:1px solid #a7c9c7}
+.front .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;gap:10px;padding:10px 19px}
+.front .btn.dk{color:#fff}
+.front .btn:hover,.review-trigger:hover{filter:brightness(.93)}
+.front :focus-visible,#auth :focus-visible,.review-trigger:focus-visible{outline:3px solid #16837d;outline-offset:3px}
+.front main{padding:0}
+.front section[id]{scroll-margin-top:100px}
+.front-hero{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:7%;min-height:530px;padding-block:70px}
+.front-hero h1{font-size:clamp(42px,6vw,82px);line-height:1.02;letter-spacing:-.065em;margin:0 0 22px;max-width:670px}
+.front-hero h1 span{color:#08736d}
+.front-lead{color:#3c5a60;font-size:clamp(15px,1.45vw,18px);max-width:520px;line-height:1.65;margin:0 0 27px}
+.front-preview{background:#0d2a2f;border-radius:26px;color:white;padding:31px;box-shadow:0 23px 75px #0e484629}
+.front-preview h2{font-size:29px;line-height:1.15;letter-spacing:-.035em;margin:0 0 18px}
+.front-preview a{display:flex;align-items:center;gap:12px;border-top:1px solid #ffffff29;padding-block:16px;color:#edfbfa}
+.front-preview a:hover{color:var(--t)}
+.front-preview a>span:first-child{background:#4ee6e026;color:#7ef5ef;display:grid;place-items:center;border-radius:10px;width:38px;height:38px;flex:none;font-size:19px}
+.front-preview a>span:last-child{margin-left:auto;color:#7ef5ef;font-size:20px}
+.front-band{background:white;border-block:1px solid var(--bd);padding:58px 0}
+.front h2:not(.front-preview h2){font-size:clamp(28px,4vw,45px);line-height:1.12;letter-spacing:-.04em;margin:0 0 16px}
+.front-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:28px}
+.front-cards article{background:#f6fbfa;border:1px solid var(--bd);border-radius:18px;padding:23px;scroll-margin-top:106px}
+.front-cards h3{margin:0 0 8px;font-size:18px}
+.front-cards p,.front-band p,.front-ats p{color:#3b5d62;line-height:1.65;margin:0}
+.front-ats{padding:68px 0;display:grid;grid-template-columns:1fr 1.15fr;gap:7%}
+.front-form,.review-output{background:#fff;border:1px solid var(--bd);border-radius:18px;padding:22px;min-width:0}
+.front-form label,#cvs label{display:block;font-weight:600;margin-block:5px}
+.front-form textarea{min-height:96px;resize:vertical}
+.front-form details{margin-block:4px 12px}
+.front-form summary{cursor:pointer;font-weight:600;padding:7px 0}
+.front-form .btn{margin:10px 0 4px}
+.front-form .front-caption{font-size:13px}
+.front-footer{border-top:1px solid var(--bd);padding:22px 0;color:#385b60}
+.front-footer .front-shell{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.review-output{margin-top:15px}
+.review-output h3{font-size:30px;margin:0 0 10px;letter-spacing:-.04em}
+.review-output h4{margin:12px 0 4px}
+.review-output ul{padding-inline-start:20px;margin-block:5px 12px}
+.review-points{margin:13px 0}
+.review-points div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--bd)}
+.review-points dd{margin:0;font-weight:700}
+.review-terms{overflow-wrap:anywhere}
+#auth .back-explore{display:block;margin:0 0 20px;color:#096e69;font-weight:600}
+@media(max-width:850px){
+ .front-shell{width:calc(100% - 40px)}
+ .front-nav nav{display:none}
+ .front-hero{min-height:0;grid-template-columns:1fr;gap:28px;padding-block:53px}
+ .front-ats{grid-template-columns:1fr;gap:24px}
+}
+@media(max-width:540px){
+ .front-shell{width:calc(100% - 28px)}
+ .front-nav{min-height:69px;gap:8px}
+ .front-nav .logo{font-size:25px}
+ .front-nav .logo small{font-size:10px;padding-inline:5px}
+ .front .btn{font-size:12px;min-height:42px;padding-inline:12px}
+ .front-actions{gap:5px;flex-wrap:wrap}
+ .front-hero{padding-block:35px}
+ .front-cards{grid-template-columns:1fr}
+ .front-band,.front-ats{padding-block:38px}
+ .front-preview,.front-form,.review-output{padding:17px}
+}
