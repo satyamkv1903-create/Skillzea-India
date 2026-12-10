@@ -121,8 +121,23 @@ input:focus,select:focus,textarea:focus{border-color:#58c9c4;box-shadow:0 0 0 3p
 }
 
 </style>
-</head><body>
+<style>
+#classroom{width:min(860px,calc(100% - 24px));max-height:90dvh;border:0;border-radius:16px;padding:20px;color:#14292c}
+#classroom::backdrop{background:#122a2dd0}
+#classroom header,.classroom-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#classroom header h2{flex:1;margin:0}
+#classroom section,#classroom article{margin-top:14px;padding:12px;border:1px solid #dbe7e7;border-radius:10px}
+#classroom form{margin:12px 0}
+#classroom textarea{display:block;width:100%;min-height:75px}
+#classroom .classroom-copy{white-space:pre-wrap;overflow-wrap:anywhere}
+#classroom button,#classroom .btn{margin:3px}
+#classroom [hidden]{display:none}
+#classroom .classroom-error{color:#99252a}
+</style></head><body>
 <div id="auth"></div><div id="app" hidden></div><div id="toast"></div>
+<dialog id="classroom" aria-labelledby="classroom-title">
+<header><h2 id="classroom-title">Classroom</h2><button class="btn sm" id="classroom-refresh">Refresh</button><button class="btn sm dk" id="classroom-close">Close</button></header>
+<p id="classroom-error" class="classroom-error" role="status" hidden></p><div id="classroom-content"></div></dialog>
 <script>
 window.onerror=(m,u,l)=>{const t=document.getElementById('toast');if(t){t.textContent='Error: '+m+' (line '+l+')';t.classList.add('on')}};
 const SB_URL='https://eyfvjclwqtkjclxmsvhh.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV5ZnZqY2x3cXRramNseG1zdmhoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIxMjU5MzksImV4cCI6MjEwNzcwMTkzOX0._tct5s95gNwn_U59VP1uY5l8qVm1y7NmV8h747Wczxo';
@@ -181,12 +196,13 @@ async function studentView(){
  ${D.ups.length?`<div class=news><b>New</b>${D.ups.map(u=>`<span>${esc(u.text)}</span>`).join(' • ')}</div>`:''}
  <div class=grid><div>
   <div class=hero><div><h1>Hey ${nm},<br>Keep going!</h1><p>Every course, every step, brings you closer to your bigger dreams.</p></div><div class=hart><span class=hw>Learn<br>Grow<br>Achieve</span>${art('#4ee6e0',230)}</div></div>
+  ${D.batches.some(b=>b.classroom_mentor===me.id)?`<div class=sec>${hd('book','Courses I teach')}${D.batches.filter(b=>b.classroom_mentor===me.id).map(b=>`<button class="btn sm" onclick="classroom.open('${b.id}')">${esc(b.course_name)}</button>`).join('')}</div>`:''}
   <div class=sec id=mine>${hd('book','My Enrolled Batches')}<div class=cards>${D.enr.map(enrCard).join('')||'<p class=mut>You are not enrolled in a batch yet. Check upcoming batches below.</p>'}</div></div>
   <div class=sec id=batches>${hd('rocket','Upcoming Batches')}<div class=cards id=bl>${D.batches.map(batchCard).join('')||'<p class=mut>No batch announced yet. Check back soon!</p>'}</div></div>
   <div class=sec id=opps>${hd('briefcase','Internships & Opportunities')}<div class=tabs>${['All','Paid','Stipend','Unpaid'].map(x=>`<button class="${x==='All'?'on':''}" onclick="setF('${x}',this)">${x}</button>`).join('')}</div><div id=ol>${oppList()}</div></div>
  </div><div>
   <div class=stats style="grid-template-columns:repeat(3,1fr);margin-bottom:18px">${stat('#mine','book',D.enr.length,'Enrolled Batches')}${stat('#certs','award',D.certs.length,'Certificates Earned')}${stat('#apps','briefcase',D.apps.length,'Applied Internships')}</div>
-  <div class=sec id=certs>${hd('award','My Certificates')}<div class=cgrid>${D.certs.map(c=>`<div class=cert><div class=top><div class=ci>${ic('award')}</div><div><b>${esc(c.title)}</b><br><small class=mut>Issued on ${new Date(c.issued_on).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</small></div></div><button class="btn dk sm" onclick="dlCert('${c.id}')">Download</button></div>`).join('')||'<p class=mut style="grid-column:1/-1">Certificates issued after you complete a batch will appear here.</p>'}</div></div>
+  <div class=sec id=certs>${hd('award','My Certificates')}<div class=cgrid>${D.certs.map(c=>`<div class=cert><div class=top><div class=ci>${ic('award')}</div><div><b>${esc(c.title)}</b><br><small class=mut>Issued on ${new Date(c.issued_on).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</small></div></div><button class="btn dk sm" onclick="classroom.certificate('${c.id}')" ${c.pdf_path?'':'disabled'}>${c.pdf_path?'Download PDF':'PDF pending'}</button></div>`).join('')||'<p class=mut style="grid-column:1/-1">Certificates approved and issued by SkillZea will appear here.</p>'}</div></div>
   <div class=promo><div class=pt><div class=hand>Turn<br>Your Learning<br>Into<br><span class=hl>Opportunities</span></div>${art('#7db7f2',160)}</div><div class=pf><div>${ic('rocket')}<span>Learn<br>From Experts</span></div><div>${ic('briefcase')}<span>Get Industry<br>Ready</span></div><div>${ic('chart')}<span>Build Your<br>Future</span></div></div></div>
   <div class=sec id=cvs>${hd('file','CV Studio & ATS-style Review')}
   <div class=ats-panel>
@@ -206,17 +222,18 @@ async function studentView(){
   <a href="mailto:contact@skillzea.com">${ic('mail')}Contact us</a><a href="#about" onclick="toast('SkillZea: Evolve. Learn. Conquer.')">${ic('info')}About us</a>
   <a target=_blank rel=noopener href="${LINKS.li}">${ic('linkedin')}Our LinkedIn page</a><a target=_blank rel=noopener href="${LINKS.ig}">${ic('instagram')}Instagram page</a><a target=_blank rel=noopener href="${LINKS.wa}">${ic('msg')}WhatsApp community</a></div></div></main>`;
 }
-const enrCard=e=>{const b=e.batches||{},p=e.progress||0;return `<div class=bcard><div class=ban2><span>${esc(b.course_name)}</span>${ic('chart')}</div><b>${esc(b.course_name)}</b><br><small class=mut>Batch ${new Date(b.start_date||e.created_at).getFullYear()}</small><div class=pr><div class=bar><i style="width:${p}%"></i></div><small>${p}%</small></div><button class="btn sm" onclick="${b.learn_link?`window.open('${esc(b.learn_link)}','_blank')`:`toast('Your mentor will share the learning link soon')`}">Continue Learning ${ic('arrow')}</button></div>`};
+const enrCard=e=>{const b=e.batches||{},p=e.progress||0;return `<div class=bcard><div class=ban2><span>${esc(b.course_name)}</span>${ic('chart')}</div><b>${esc(b.course_name)}</b><br><small class=mut>Batch ${new Date(b.start_date||e.created_at).getFullYear()}</small><div class=pr><div class=bar><i style="width:${p}%"></i></div><small>${p}%</small></div><button class="btn sm" onclick="classroom.open('${b.id}')">Open classroom</button> ${b.learn_link?`<button class="btn sm" onclick="openLearningLink('${b.id}')">Continue Learning ${ic('arrow')}</button>`:''}</div>`};
+function openLearningLink(id){
+ const link=D.enr.find(e=>e.batches?.id===id)?.batches?.learn_link;
+ try {
+  const url=new URL(link);
+  if(!['https:','http:'].includes(url.protocol)) throw new Error();
+  window.open(url.href,'_blank','noopener,noreferrer');
+ } catch { toast('This learning link is unavailable'); }
+}
 const batchCard=b=>`<div class=bcard><div class=ban2><span>${esc(b.course_name)}</span>${ic('book')}</div><b>${esc(b.course_name)}</b><br><small class=mut>Mentor: ${esc(b.mentor_name)}</small><br><small class=mut>${esc(b.duration)} • ₹${esc(b.price)}${b.start_date?' • Starts '+esc(b.start_date):''}</small><p class=mut>${esc(b.mentor_about)}</p>${b.mentor_cv_url?`<a class=lnk target=_blank href="${esc(b.mentor_cv_url)}">Mentor CV</a>`:''}<button class=btn onclick="window.open('${esc(b.form_link)}','_blank')">Enroll now ${ic('arrow')}</button></div>`;
 const oppRow=o=>{const ap=(D.apps||[]).some(x=>x.opportunity_id===o.id);return `<div class=row><div class=lg>${o.logo_url?`<img class=lg src="${esc(o.logo_url)}">`:ini(o.company)}</div><div class=g><b>${esc(o.title)}</b>${(Date.now()-new Date(o.created_at))<6048e5?' <span class=pill style="background:#5eeae4">New</span>':''}<br><small class=mut>${esc(o.company)} • ${esc(o.location)}</small></div><span class=dur>${ic('cal')}${esc(o.duration)}</span><span class=pill>${esc(o.pay_type)}</span>${ap?`<button class="btn sm dk" disabled style="opacity:.75;cursor:default">Applied</button>`:`<button class="btn sm" onclick="applyOpen('${o.id}')">Apply Now ${ic('arrow')}</button>`}</div>`};
 const cvRow=c=>`<div class=row data-cv-result="${c.id}"><div class=g><a class=lnk onclick="openCv('${esc(c.path)}')">${esc(c.name)}</a>${c.ats_score!=null?`<div class=ats-result><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class=mini-label>CV review score</span><span class=ats-score>${c.ats_score}/100</span></div><div class=ats-meter><i style="width:${c.ats_score}%"></i></div><small class=mut>${esc((c.ats_feedback||'').slice(0,220))}${(c.ats_feedback||'').length>220?'…':''}</small><br><a class=lnk onclick="showAtsDetails('${c.id}')">View review details</a></div>`:''}</div><button class="btn sm dk" onclick="ats('${c.id}',this)">${c.ats_score==null?'Review CV':'Review again'}</button><button class="btn sm" onclick="delCv('${c.id}')">Delete</button></div>`;
-function dlCert(id){const c=D.certs.find(x=>x.id===id),W=1600,H=1130,k=document.createElement('canvas');k.width=W;k.height=H;const x=k.getContext('2d');
- x.fillStyle='#fff';x.fillRect(0,0,W,H);x.strokeStyle='#4ee6e0';x.lineWidth=18;x.strokeRect(40,40,W-80,H-80);x.strokeStyle='#0d2a2f';x.lineWidth=3;x.strokeRect(70,70,W-140,H-140);x.textAlign='center';
- const T=(t,y,sz,col,w)=>{x.fillStyle=col;x.font=`${w} ${sz}px Poppins,Arial,sans-serif`;x.fillText(t,W/2,y)};
- T('SkillZea',220,80,'#0d2a2f',700);T('Evolve. Learn. Conquer.',270,30,'#2aa9a4',500);T('CERTIFICATE OF COMPLETION',420,54,'#0d2a2f',600);T('This is proudly presented to',500,30,'#6b7f83',400);
- T(me.name,640,84,'#0d2a2f',700);x.fillStyle='#4ee6e0';x.fillRect(W/2-300,675,600,5);T('for successfully completing the batch',760,30,'#6b7f83',400);
- T(c.title,840,c.title.length>35?38:52,'#0d2a2f',600);T('Issued on '+new Date(c.issued_on).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}),960,28,'#6b7f83',400);T('Certificate ID: SZ-'+c.id.slice(0,8).toUpperCase(),1010,24,'#6b7f83',400);
- k.toBlob(b=>{const l=document.createElement('a');l.href=URL.createObjectURL(b);l.download='SkillZea_Certificate.png';l.click()})}
 let F='All';
 const oppList=(t='')=>{t=t.toLowerCase();const ap=o=>D.apps.some(x=>x.opportunity_id===o.id);return D.opps.filter(o=>(F==='All'||o.pay_type===F)&&((o.title||'')+' '+(o.company||'')).toLowerCase().includes(t)).sort((a,b)=>ap(a)-ap(b)).map(oppRow).join('')||'<p class=mut>No opportunities found.</p>'};
 function setF(x,b){F=x;b.parentNode.querySelectorAll('button').forEach(y=>y.classList.remove('on'));b.classList.add('on');$('#ol').innerHTML=oppList()}
@@ -374,13 +391,13 @@ async function adminView(t='ov'){
  if(t==='opps'){
   B.innerHTML=`<div class=sec><h3>Add opportunity</h3><input id=ti placeholder="Title (e.g. Content Intern)"><input id=co placeholder="Company name"><input id=lo placeholder="Location (Remote / City)"><input id=du placeholder="Duration (e.g. 3 Months)"><select id=pt><option>Paid</option><option>Stipend</option><option>Unpaid</option></select><label class=mut>Company logo</label><input type=file id=lg accept="image/*"><input id=al placeholder="Apply link (company form or website)"><button class=btn onclick="addOpp()">Publish opportunity</button></div><div class=sec><h3>Live opportunities</h3>${A.o.map(x=>`<div class=row><div class=lg>${x.logo_url?`<img class=lg src="${esc(x.logo_url)}">`:ini(x.company)}</div><div class=g><b>${esc(x.title)}</b><br><small class=mut>${esc(x.company)} • ${esc(x.duration)} • ${esc(x.pay_type)}</small></div><span class=pill>${A.a.filter(y=>y.opportunity_id===x.id).length} applied</span><button class="btn sm dk" onclick="del('opportunities','${x.id}','opps')">Delete</button></div>`).join('')||'<p class=mut>None yet.</p>'}</div>`}
  if(t==='batches'){
-  B.innerHTML=`<div class=sec><h3>List a course</h3><input id=cn placeholder="Course name"><input id=mn placeholder="Mentor name"><textarea id=ma placeholder="About the mentor"></textarea><label class=mut>Mentor CV</label><input type=file id=mc><input id=cd placeholder="Course duration (e.g. 6 weeks)"><input id=cp placeholder="Price in ₹"><label class=mut>Start date</label><input type=date id=sd><input id=fl placeholder="Response form link (students enroll here)"><input id=ll placeholder="Learning link for enrolled students (optional: Meet / Drive / Telegram)"><button class=btn onclick="addBatch()">Publish course</button></div><div class=sec><h3>Live courses</h3><div class=cards>${A.b.map(x=>batchCard(x).replace(/<button.*<\/button>/,`<button class="btn dk" onclick="del('batches','${x.id}','batches')">Delete</button>`)).join('')||'<p class=mut>None yet.</p>'}</div></div>`}
+  B.innerHTML=`<div class=sec><h3>List a course</h3><input id=cn placeholder="Course name"><input id=mn placeholder="Mentor name"><textarea id=ma placeholder="About the mentor"></textarea><label class=mut>Mentor CV</label><input type=file id=mc><input id=cd placeholder="Course duration (e.g. 6 weeks)"><input id=cp placeholder="Price in ₹"><label class=mut>Start date</label><input type=date id=sd><input id=fl placeholder="Response form link (students enroll here)"><input id=ll placeholder="Learning link for enrolled students (optional external resources)"><button class=btn onclick="addBatch()">Publish course</button></div><div class=sec><h3>Live courses</h3><div class=cards>${A.b.map(x=>batchCard(x).replace(/<button.*<\/button>/,`<button class="btn sm" onclick="classroom.open('${x.id}')">Manage classroom</button> <button class="btn dk sm" onclick="del('batches','${x.id}','batches')">Delete</button>`)).join('')||'<p class=mut>None yet.</p>'}</div></div>`}
  if(t==='enr'){
   if(!A.b.find(x=>x.id===window.EB))window.EB=A.b[0]?.id;
   const en=A.e.filter(x=>x.batch_id===EB),ids=new Set(en.map(x=>x.user_id));
   B.innerHTML=!A.b.length?'<div class=sec><p class=mut>Add a course first.</p></div>':`<div class=sec><h3>Choose batch</h3><select onchange="EB=this.value;adminView('enr')">${A.b.map(x=>`<option value="${x.id}" ${x.id===EB?'selected':''}>${esc(x.course_name)}</option>`).join('')}</select>
   <div style="display:flex;gap:8px"><select id=es>${A.p.filter(x=>!ids.has(x.id)&&(x.status||'active')==='active').map(x=>`<option value="${x.id}">${esc(x.name)} — ${esc(x.email)}</option>`).join('')}</select><button class="btn" style="white-space:nowrap" onclick="enroll()">Enroll student</button></div></div>
-  <div class=sec style="overflow:auto"><h3>Enrolled students (${en.length})</h3><table><tr><th>Student</th><th>College</th><th>Progress %</th><th>Certificate</th><th></th></tr>${en.map(x=>{const s=U(x.user_id),c=A.ce.find(y=>y.user_id===x.user_id&&y.batch_id===EB);return `<tr><td><b>${esc(s.name)}</b><br><small class=mut>${esc(s.email)}</small></td><td>${esc(s.college)}</td><td><input type=number min=0 max=100 value="${x.progress||0}" style="width:80px" onchange="setProg('${x.id}',this.value)"></td><td>${c?`<span class=pill>Issued ${new Date(c.issued_on).toLocaleDateString()}</span>`:`<button class="btn sm" onclick="issueCert('${x.user_id}')">Issue certificate</button>`}</td><td><a class=lnk onclick="unenroll('${x.id}')">Remove</a></td></tr>`}).join('')||'<tr><td colspan=5 class=mut>No students enrolled yet.</td></tr>'}</table></div>`}
+  <div class=sec style="overflow:auto"><h3>Enrolled students (${en.length})</h3><table><tr><th>Student</th><th>College</th><th>Progress %</th><th>Certificate</th><th></th></tr>${en.map(x=>{const s=U(x.user_id),c=A.ce.find(y=>y.user_id===x.user_id&&y.batch_id===EB);return `<tr><td><b>${esc(s.name)}</b><br><small class=mut>${esc(s.email)}</small></td><td>${esc(s.college)}</td><td><input type=number min=0 max=100 value="${x.progress||0}" style="width:80px" onchange="setProg('${x.id}',this.value)"></td><td>${c?`<button class="btn sm" onclick="classroom.open('${EB}')">${c.pdf_path?'Manage PDF':'Attach PDF'}</button>`:`<button class="btn sm" onclick="classroom.open('${EB}')">Review &amp; issue PDF</button>`}</td><td><a class=lnk onclick="unenroll('${x.id}')">Remove</a></td></tr>`}).join('')||'<tr><td colspan=5 class=mut>No students enrolled yet.</td></tr>'}</table></div>`}
  if(t==='ups'){
   B.innerHTML=`<div class=sec><h3>Post an update</h3><input id=ut placeholder="e.g. New batch: Digital Marketing starts 1 Nov!"><button class=btn onclick="addUp()">Post to all students</button></div><div class=sec>${A.u.map(x=>`<div class=row><div class=g>${esc(x.text)}<br><small class=mut>${new Date(x.created_at).toLocaleDateString()}</small></div><button class="btn sm dk" onclick="del('updates','${x.id}','ups')">Delete</button></div>`).join('')||'<p class=mut>None yet.</p>'}</div>`}
 }
@@ -399,12 +416,10 @@ function exportCsv(){const e=x=>'"'+String(x??'').replace(/"/g,'""')+'"';
  const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(e).join(',')).join('\n')],{type:'text/csv'}));l.download='skillzea_students.csv';l.click()}
 async function enroll(){const u=v('es');if(!u)return toast('No student to enroll');done(await sb.from('enrollments').insert({user_id:u,batch_id:EB}),'enr')}
 async function setProg(id,val){const n=Math.max(0,Math.min(100,parseInt(val)||0));const{error}=await sb.from('enrollments').update({progress:n}).eq('id',id);toast(error?error.message:'Progress saved')}
-async function issueCert(uid){const b=A.b.find(x=>x.id===EB),s=U(uid);if(!confirm('Issue certificate for "'+b.course_name+'" to '+s.name+'?'))return;done(await sb.from('certificates').insert({user_id:uid,batch_id:EB,title:b.course_name}),'enr')}
 async function unenroll(id){if(confirm('Remove this student from the batch?'))done(await sb.from('enrollments').delete().eq('id',id),'enr')}
 const done=(r,t)=>r.error?toast(r.error.message):(toast('Saved'),adminView(t));
 async function addOpp(){const logo=await pub($('#lg').files[0]);done(await sb.from('opportunities').insert({title:v('ti'),company:v('co'),location:v('lo'),duration:v('du'),pay_type:v('pt'),logo_url:logo,apply_link:v('al')}),'opps')}
 async function addBatch(){const cv=await pub($('#mc').files[0]);done(await sb.from('batches').insert({course_name:v('cn'),mentor_name:v('mn'),mentor_about:v('ma'),mentor_cv_url:cv,duration:v('cd'),price:v('cp'),start_date:v('sd')||null,form_link:v('fl'),learn_link:v('ll')||null}),'batches')}
 async function addUp(){done(await sb.from('updates').insert({text:v('ut')}),'ups')}
 async function del(t,id,tab){if(confirm('Delete this?'))done(await sb.from(t).delete().eq('id',id),tab)}
-boot();
-</script></body></html>
+</script><script src="classroom.js"></script><script>boot();</script></body></html>
