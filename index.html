@@ -143,7 +143,7 @@ input:focus,select:focus,textarea:focus{border-color:#58c9c4;box-shadow:0 0 0 3p
   <header class="front-header">
     <div class="front-shell front-nav">
       <a href="#public-home" class="front-brand" aria-label="SkillZea home">Skill<span>Zea</span></a>
-      <nav aria-label="Explore SkillZea"><a href="#explore">Explore</a><a href="#public-ats">CV Checker</a><a href="#community">Community</a></nav>
+      <nav aria-label="Explore SkillZea"><a href="#explore">Explore</a><a href="#public-ats">CV Checker</a><a href="#community">Community</a><a href="?portal=company">Company login</a></nav>
       <div class="front-actions"><button class="btn front-outline" type="button" onclick="authView()">Log in</button><button class="btn dk" type="button" onclick="authView('signup')">Sign up</button></div>
     </div>
   </header>
@@ -229,6 +229,12 @@ input:focus,select:focus,textarea:focus{border-color:#58c9c4;box-shadow:0 0 0 3p
 <script>
 window.onerror=(m,u,l)=>{const t=document.getElementById('toast');if(t){t.textContent='Error: '+m+' (line '+l+')';t.classList.add('on')}};
 const SB_URL='https://eyfvjclwqtkjclxmsvhh.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV5ZnZqY2x3cXRramNseG1zdmhoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIxMjU5MzksImV4cCI6MjEwNzcwMTkzOX0._tct5s95gNwn_U59VP1uY5l8qVm1y7NmV8h747Wczxo';
+// Supabase may return to the configured site URL when a redirect is not allowed.
+if (new URLSearchParams(location.hash.slice(1)).get('type')==='magiclink') {
+ const callback = new URL(location.href);
+ callback.searchParams.set('portal','company');
+ history.replaceState(null,'',callback);
+}
 const sb=supabase.createClient(SB_URL,SB_KEY),$=s=>document.querySelector(s),v=id=>$('#'+id)?.value.trim();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),3200)};
@@ -246,7 +252,7 @@ function authView(m='login'){
  $('#public-home').hidden=true;$('#app').hidden=true;$('#auth').hidden=false;
  window.scrollTo(0,0);
  const F={
- login:`<h2>Welcome back</h2><label for="e">Email</label><input id=e type=email placeholder="Email" required autocomplete="email"><label for="p">Password</label><input id=p type=password placeholder="Password" required autocomplete="current-password"><button class="btn" type="submit">Log in</button><button class="text-button" type="button" onclick="authView('forgot')">Forgot password?</button><button class="text-button" type="button" onclick="authView('signup')">New here? Create an account</button>`,
+ login:`<h2>Welcome back</h2><label for="e">Email</label><input id=e type=email placeholder="Email" required autocomplete="email"><label for="p">Password</label><input id=p type=password placeholder="Password" required autocomplete="current-password"><button class="btn" type="submit">Log in</button><button class="text-button" type="button" onclick="authView('forgot')">Forgot password?</button><button class="text-button" type="button" onclick="authView('signup')">New here? Create an account</button><button class="text-button" type="button" onclick="companyLogin()">Company/Startup Admin login</button>`,
  signup:`<h2>Create your account</h2><label for="n">Full name</label><input id=n placeholder="Full name" required autocomplete="name"><label for="c">College name</label><input id=c placeholder="College name" autocomplete="organization"><label for="co">Course</label><input id=co placeholder="Course (e.g. BA Psychology)" autocomplete="off"><label for="ph">Phone number</label><input id=ph placeholder="Phone number" type=tel autocomplete="tel"><label for="e">Email</label><input id=e type=email placeholder="Email" required autocomplete="email"><label for="p">Password</label><input id=p type=password placeholder="Password (min 6 characters)" minlength=6 required autocomplete="new-password"><button class="btn" type="submit">Sign up</button><button class="text-button" type="button" onclick="authView('login')">Already registered? Log in</button>`,
  forgot:`<h2>Reset password</h2><p class=mut>We'll email you a one-time code.</p><label for="e">Email</label><input id=e type=email placeholder="Email" required autocomplete="email"><button class="btn" type="submit">Send code</button><button class="text-button" type="button" onclick="authView('login')">Back to login</button>`,
  reset:`<h2>Enter the code</h2><p class=mut>Check your email for the code.</p><label for="o">Code from email</label><input id=o placeholder="Code from email" inputmode=numeric required autocomplete="one-time-code"><label for="p">Password</label><input id=p type=password placeholder="New password" minlength=6 required autocomplete="new-password"><button class="btn" type="submit">Save new password</button>`};
@@ -270,6 +276,11 @@ async function doReset(){
  let r=await sb.auth.verifyOtp({email:resetEmail,token:v('o'),type:'recovery'});if(r.error)return toast(r.error.message);
  r=await sb.auth.updateUser({password:$('#p').value});r.error?toast(r.error.message):(toast('Password updated'),boot())}
 function publicView(){
+ const url = new URL(location.href);
+ if (url.searchParams.has('portal')) {
+  url.searchParams.delete('portal');
+  history.replaceState(null,'',url);
+ }
  $('#app').hidden=true;$('#auth').hidden=true;$('#public-home').hidden=false;
  window.scrollTo(0,0);
  $('#front-main').focus({preventScroll:true});
@@ -277,11 +288,14 @@ function publicView(){
 const logout=async()=>{
  const{error}=await sb.auth.signOut();
  if(error)return toast(error.message);
- me=null;D={};ATS_JD='';$('#app').replaceChildren();publicView();
+ me=null;D={};A={};ATS_JD='';$('#app').replaceChildren();publicView();
 };
 
 async function boot(){
  const{data:{session}}=await sb.auth.getSession();
+ if(new URLSearchParams(location.search).get('portal')==='company'){
+  return session ? recruiterView() : companyLoginView();
+ }
  if(!session)return;
  const{data:profile,error}=await sb.from('profiles').select('*').eq('id',session.user.id).single();
  if(error||!profile)return toast('Could not open your profile. Please try signing in again.');
@@ -412,7 +426,7 @@ function applyOpen(id){
  const dialog = registrationDialog('Apply for '+opportunity.title,`<p>${esc(opportunity.company)}</p>
   ${D.cvs.length ? `<form class="registration-form">
    <label>Choose your CV<select name="cv" required>${D.cvs.map(cv=>`<option value="${cv.id}">${esc(cv.name)}</option>`).join('')}</select></label>
-   ${question ? `<p class="mut">SkillZea will receive your saved CV and the answer below.</p>
+   ${question ? `<p class="mut">SkillZea receives your saved CV. The assigned recruiter can view your application answer and the contact and education details from your profile.</p>
     <label>${esc(question)}<textarea name="answer" rows="5" maxlength="2000" required></textarea></label>`
     : '<p class="mut">SkillZea saves a record of your application. Complete the company’s form in the new tab.</p>'}
    <button class="btn" type="submit">${question ? 'Submit application' : 'Continue to company form'}</button>
@@ -581,6 +595,10 @@ async function adminView(t='ov',opportunityId=''){
   $('#applicant-export-form')?.addEventListener('submit',exportApplicants);
  }
  if(t==='opps'){
+  const assignments = await sb.from('opportunity_recruiters').select('opportunity_id,recruiter_email,access_enabled');
+  if (!B.isConnected) return;
+  A.recruiters = assignments.data || [];
+  if (assignments.error) toast('Could not load recruiter assignments.');
   B.innerHTML=`<div class="sec"><h3>Add opportunity</h3><form class="workspace-form" onsubmit="event.preventDefault();addOpp(this)">
    <label>Role title<input id="ti" required></label><label>Company name<input id="co" required></label>
    <label>Location<input id="lo" placeholder="Remote or city" required></label><label>Duration<input id="du" placeholder="e.g. 3 months" required></label>
@@ -589,10 +607,12 @@ async function adminView(t='ov',opportunityId=''){
    <label>Application method<select id="application-method" onchange="setOpportunityMethod()"><option value="native">Apply on SkillZea</option><option value="external">External company form</option></select></label>
    <label id="question-field">Applicant question<input id="application-question" maxlength="240" value="Why are you interested in this opportunity?" required></label>
    <label id="link-field" hidden>Company form URL<input type="url" id="al" disabled></label>
+   <label id="recruiter-email-field">Recruiter email <span class="mut">(optional)</span><input type="email" id="listing-recruiter-email" maxlength="254"></label>
+   <label class="recruiter-toggle" id="recruiter-access-field"><input type="checkbox" id="listing-recruiter-access"> Enable recruiter access after payment is confirmed</label>
    <div><button class="btn" type="submit">Publish opportunity</button></div>
   </form></div><div class="sec"><h3>Live opportunities</h3>
-   ${A.o.map(x=>`<div class="row"><div class="lg">${x.logo_url?`<img class="lg" src="${esc(x.logo_url)}" alt="">`:ini(x.company)}</div><div class="g"><b>${esc(x.title)}</b><br><small class="mut">${esc(x.company)} · ${esc(x.duration)} · ${esc(x.pay_type)} · ${x.application_question?'SkillZea form':'External application'}</small></div>
-   <span class="pill">${A.a.filter(y=>y.opportunity_id===x.id).length} applied</span><button class="btn sm" type="button" onclick="adminView('exports','${x.id}')">Export applicants</button><button class="btn sm dk" onclick="del('opportunities','${x.id}','opps')">Delete</button></div>`).join('')||'<p class="mut">None yet.</p>'}</div>`;
+   ${A.o.map(x=>`<div class="row"><div class="lg">${x.logo_url?`<img class="lg" src="${esc(x.logo_url)}" alt="">`:ini(x.company)}</div><div class="g"><b>${esc(x.title)}</b><br><small class="mut">${esc(x.company)} · ${esc(x.duration)} · ${esc(x.pay_type)} · ${x.application_question?'SkillZea form':'External application'}</small>${x.application_question ? `<br><small class="mut">${A.recruiters.find(item=>item.opportunity_id===x.id)?.access_enabled ? 'Recruiter access enabled' : 'Recruiter access off'}</small>` : ''}</div>
+   <span class="pill">${A.a.filter(y=>y.opportunity_id===x.id).length} applied</span><button class="btn sm" type="button" onclick="adminView('exports','${x.id}')">Export applicants</button>${x.application_question ? `<button class="btn sm" type="button" onclick="manageRecruiter('${x.id}')">Recruiter access</button>` : ''}<button class="btn sm dk" onclick="del('opportunities','${x.id}','opps')">Delete</button></div>`).join('')||'<p class="mut">None yet.</p>'}</div>`;
  }
  if(t==='batches'){
   B.innerHTML=`<details class="sec"><summary>Add a course</summary><form class="workspace-form" onsubmit="event.preventDefault();addBatch()">
@@ -709,6 +729,10 @@ function setOpportunityMethod(){
  $('#link-field').hidden = native;
  $('#al').disabled = native;
  $('#al').required = !native;
+ $('#recruiter-email-field').hidden = !native;
+ $('#listing-recruiter-email').disabled = !native;
+ $('#recruiter-access-field').hidden = !native;
+ $('#listing-recruiter-access').disabled = !native;
 }
 async function addOpp(form){
  const native = v('application-method')==='native';
@@ -717,16 +741,21 @@ async function addOpp(form){
  if (![v('ti'),v('co'),v('lo'),v('du'),question || link].every(Boolean)) {
   return toast('Enter the opportunity details and a valid application question or form URL.');
  }
+ const recruiterEmail = native ? v('listing-recruiter-email') : '';
+ const recruiterAccess = native && $('#listing-recruiter-access').checked;
+ if (recruiterAccess && !recruiterEmail) return toast('Enter the recruiter email before enabling access.');
  const button = form.querySelector('[type="submit"]');
  button.disabled = true;
  try {
   const file = $('#lg').files[0];
   const logo = await pub(file);
   if (file && !logo) return;
-  done(await sb.from('opportunities').insert({
-   title:v('ti'), company:v('co'), location:v('lo'), duration:v('du'), pay_type:v('pt'),
-   logo_url:logo, apply_link:link, application_question:question
-  }),'opps');
+  const listing = {title:v('ti'), company:v('co'), location:v('lo'), duration:v('du'),
+   pay_type:v('pt'), logo_url:logo, apply_link:link, application_question:question};
+  const result = recruiterEmail
+   ? await sb.rpc('publish_opportunity_with_recruiter',{listing,recruiter_email:recruiterEmail,enable_access:recruiterAccess})
+   : await sb.from('opportunities').insert(listing);
+  done(result,'opps');
  } finally { button.disabled = false; }
 }
 async function addBatch(){
@@ -747,4 +776,4 @@ async function addBatch(){
 }
 async function addUp(){done(await sb.from('updates').insert({text:v('ut')}),'ups')}
 async function del(t,id,tab){if(confirm('Delete this?'))done(await sb.from(t).delete().eq('id',id),tab)}
-</script><script src="ats-checker.js"></script><script src="classroom.js"></script><script src="batch-registration.js"></script><script>boot();</script></body></html>
+</script><script src="ats-checker.js"></script><script src="classroom.js"></script><script src="batch-registration.js"></script><script src="recruiter-portal.js"></script><script>boot();</script></body></html>
