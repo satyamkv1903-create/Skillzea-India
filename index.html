@@ -196,10 +196,10 @@ input:focus,select:focus,textarea:focus{border-color:#58c9c4;box-shadow:0 0 0 3p
         <div class="front-community">
           <article class="front-social-feature">
             <span class="front-card-icon" data-front-icon="linkedin" aria-hidden="true"></span>
-            <p>From our LinkedIn</p>
-            <h3>Inside a SkillZea internship announcement</h3>
-            <p>See how the community shared a content quality internship from a Classplus company.</p>
-            <a class="btn front-outline" href="https://www.linkedin.com/posts/satyamkv1903_when-we-started-skillzea-all-of-us-on-the-activity-7486728587228700672-xT1S" target="_blank" rel="noopener noreferrer">Read the original post <span aria-hidden="true">↗</span></a>
+            <p>From campus to career</p>
+            <h3>The SkillZea journey</h3>
+            <p>SkillZea connects students with internship opportunities, practical career resources and mentor guidance. Explore the community’s milestones and updates on our official LinkedIn page.</p>
+            <a class="btn front-outline" href="https://www.linkedin.com/company/skillzea-india" target="_blank" rel="noopener noreferrer">See SkillZea on LinkedIn <span aria-hidden="true">↗</span></a>
             <a class="text-button" href="#internships-info">Explore internships on SkillZea <span aria-hidden="true">→</span></a>
           </article>
           <div class="front-social-links" role="group" aria-label="Follow SkillZea">
@@ -213,7 +213,7 @@ input:focus,select:focus,textarea:focus{border-color:#58c9c4;box-shadow:0 0 0 3p
     <section class="front-shell front-faq" id="common-questions" aria-labelledby="faq-title">
       <div><h2 id="faq-title">Good to know</h2><p>Questions about joining or using SkillZea?</p><a class="text-button" href="mailto:skillzeaindia@zohomail.com">Email the SkillZea team <span aria-hidden="true">↗</span></a></div>
       <div>
-        <details><summary>Do I need an account?</summary><p>You can use the CV checker without an account. Sign up to browse your student dashboard, register for a batch or start an internship application.</p></details>
+        <details><summary>Do I need an account?</summary><p>You can use the CV checker without an account. Sign up to browse your student dashboard, register for a batch or apply for an internship.</p></details>
         <details><summary>How do I join a batch?</summary><p>Create an account, choose a batch and follow its registration instructions. Once you’re enrolled, open My Batches to enter your classroom.</p></details>
         <details><summary>What does my CV score mean?</summary><p>It’s a guide to areas you can improve, like structure and keyword coverage. Employers use their own screening criteria.</p></details>
         <details><summary>When can I download my certificate?</summary><p>Your certificate appears in your dashboard after your mentor approves your work and SkillZea issues it.</p></details>
@@ -234,7 +234,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),3200)};
 const LOGO='<div class="logo">SkillZea<small>Evolve.Learn.Conquer</small></div>';
 let me,D={},resetEmail='',ATS_JD='';
-const LINKS={ig:'https://instagram.com/skillzea_official',li:'https://www.linkedin.com/company/skillzea-india/posts/',wa:'https://chat.whatsapp.com/CLEUmVkfZhGC3XXPeUQKyZ'};
+const LINKS={ig:'https://instagram.com/skillzea_official',li:'https://www.linkedin.com/company/skillzea-india',wa:'https://chat.whatsapp.com/CLEUmVkfZhGC3XXPeUQKyZ'};
 $('#public-contact').innerHTML = [
  ['Instagram', LINKS.ig], ['WhatsApp community', LINKS.wa], ['LinkedIn', LINKS.li],
  ['skillzeaindia@zohomail.com', 'mailto:skillzeaindia@zohomail.com']
@@ -379,7 +379,8 @@ const batchCard = (batch, actions) => {
   ${cv ? `<a class="lnk" href="${esc(cv)}" target="_blank" rel="noopener noreferrer">Mentor CV</a>` : ''}
   <div class="action-row">${actions ?? register}</div></article>`;
 };
-const oppRow=o=>{const ap=(D.apps||[]).some(x=>x.opportunity_id===o.id);return `<div class=row><div class=lg>${o.logo_url?`<img class=lg src="${esc(o.logo_url)}">`:ini(o.company)}</div><div class=g><b>${esc(o.title)}</b>${(Date.now()-new Date(o.created_at))<6048e5?' <span class=pill style="background:#5eeae4">New</span>':''}<br><small class=mut>${esc(o.company)} • ${esc(o.location)}</small></div><span class=dur>${ic('cal')}${esc(o.duration)}</span><span class=pill>${esc(o.pay_type)}</span>${ap?`<button class="btn sm dk" disabled style="opacity:.75;cursor:default">Applied</button>`:`<button class="btn sm" onclick="applyOpen('${o.id}')">Apply Now ${ic('arrow')}</button>`}</div>`};
+const alreadyApplied = opportunity => D.apps.some(app => app.opportunity_id===opportunity.id && (!opportunity.application_question || app.application_answer != null));
+const oppRow=o=>{const ap=alreadyApplied(o);return `<div class=row><div class=lg>${o.logo_url?`<img class=lg src="${esc(o.logo_url)}">`:ini(o.company)}</div><div class=g><b>${esc(o.title)}</b>${(Date.now()-new Date(o.created_at))<6048e5?' <span class=pill style="background:#5eeae4">New</span>':''}<br><small class=mut>${esc(o.company)} • ${esc(o.location)}</small></div><span class=dur>${ic('cal')}${esc(o.duration)}</span><span class=pill>${esc(o.pay_type)}</span>${ap?`<button class="btn sm dk" disabled>Applied</button>`:!o.application_question&&!webUrl(o.apply_link)?'<span class="mut">Applications unavailable</span>':`<button class="btn sm" onclick="applyOpen('${o.id}')">Apply Now ${ic('arrow')}</button>`}</div>`};
 const cvRow=c=>`<div class=row data-cv-result="${c.id}"><div class=g>
  <button class="btn sm" type=button onclick="openSavedCv('${c.id}')">${esc(c.name)}</button>
  ${c.ats_score!=null?`<div class=ats-result><span class=mini-label>CV review score</span> <strong class=ats-score>${esc(c.ats_score)}/100</strong>
@@ -389,7 +390,7 @@ const cvRow=c=>`<div class=row data-cv-result="${c.id}"><div class=g>
 function openSavedCv(id){const file=D.cvs.find(c=>c.id===id);if(file)openCv(file.path)}
 
 let F='All';
-const oppList=(t='')=>{t=t.toLowerCase();const ap=o=>D.apps.some(x=>x.opportunity_id===o.id);return D.opps.filter(o=>(F==='All'||o.pay_type===F)&&((o.title||'')+' '+(o.company||'')).toLowerCase().includes(t)).sort((a,b)=>ap(a)-ap(b)).map(oppRow).join('')||'<p class=mut>No opportunities found.</p>'};
+const oppList=(t='')=>{t=t.toLowerCase();const ap=alreadyApplied;return D.opps.filter(o=>(F==='All'||o.pay_type===F)&&((o.title||'')+' '+(o.company||'')).toLowerCase().includes(t)).sort((a,b)=>ap(a)-ap(b)).map(oppRow).join('')||'<p class=mut>No opportunities found.</p>'};
 function setF(x,b){F=x;b.parentNode.querySelectorAll('button').forEach(y=>y.classList.remove('on'));b.classList.add('on');$('#ol').innerHTML=oppList()}
 function find(t){t=t.toLowerCase();$('#ol').innerHTML=oppList(t);$('#bl').innerHTML=D.batches.filter(b=>((b.course_name||'')+' '+(b.mentor_name||'')).toLowerCase().includes(t)).map(batch=>batchCard(batch)).join('')}
 async function upCv(){
@@ -402,14 +403,63 @@ async function upCv(){
  if(r.error){await sb.storage.from('cvs').remove([path]);return toast(r.error.message)}
  toast('CV uploaded successfully');studentView()}
 function applyOpen(id){
- const o=D.opps.find(x=>x.id===id);const destination=webUrl(o?.apply_link);if(!destination)return toast('The application link is unavailable.');if(D.apps.some(x=>x.opportunity_id===id))return toast('You have already applied here');if(!D.cvs.length)return toast('Upload a CV first');
- const m=document.createElement('div');m.className='mod';
- m.innerHTML=`<div><h3>Apply: ${esc(o.title)}</h3><p class=mut>${esc(o.company)}</p><select id=pick>${D.cvs.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select><p class=mut>Your CV will be saved here, then you'll go to the company's form to finish applying.</p><button class=btn id=go>Continue</button> <button class="btn dk" onclick="this.closest('.mod').remove()">Cancel</button></div>`;
- document.body.append(m);
- $('#go').onclick=async event=>{const w=window.open('','_blank');if(!w)return toast('Allow pop-ups to open the application form.');
-  const button=event.currentTarget;button.disabled=true;w.opener=null;
-  const{error}=await sb.from('applications').insert({user_id:me.id,opportunity_id:id,cv_id:$('#pick').value});
-  if(error){w.close();button.disabled=false;return toast(error.message)}w.location=destination;m.remove();studentView()}}
+ const opportunity = D.opps.find(item=>item.id===id);
+ if (!opportunity || document.querySelector('.registration-dialog[open]')) return;
+ const question = opportunity.application_question;
+ const destination = webUrl(opportunity.apply_link);
+ if (!question && !destination) return toast('The application link is unavailable.');
+ if (alreadyApplied(opportunity)) return toast('You have already applied here.');
+ const dialog = registrationDialog('Apply for '+opportunity.title,`<p>${esc(opportunity.company)}</p>
+  ${D.cvs.length ? `<form class="registration-form">
+   <label>Choose your CV<select name="cv" required>${D.cvs.map(cv=>`<option value="${cv.id}">${esc(cv.name)}</option>`).join('')}</select></label>
+   ${question ? `<p class="mut">SkillZea will receive your saved CV and the answer below.</p>
+    <label>${esc(question)}<textarea name="answer" rows="5" maxlength="2000" required></textarea></label>`
+    : '<p class="mut">SkillZea saves a record of your application. Complete the company’s form in the new tab.</p>'}
+   <button class="btn" type="submit">${question ? 'Submit application' : 'Continue to company form'}</button>
+   <p class="form-feedback" role="status"></p>
+  </form>` : `<p>Upload a PDF CV to your profile before applying.</p><a class="btn" href="#cvs" onclick="this.closest('dialog').close()">Go to My CVs</a>`}`);
+ const form = dialog.querySelector('form.registration-form');
+ if (!form) return;
+ form.addEventListener('submit', async event=>{
+  event.preventDefault();
+  const values = new FormData(form);
+  const answer = values.get('answer')?.trim();
+  const feedback = form.querySelector('.form-feedback');
+  if (question && !answer) {
+   feedback.textContent = 'Enter your answer before submitting.';
+   return;
+  }
+  const popup = question ? null : window.open('', '_blank');
+  if (!question && !popup) {
+   feedback.textContent = 'Allow pop-ups to open the company form.';
+   return;
+  }
+  if (popup) popup.opener = null;
+  const button = event.submitter;
+  button.disabled = true;
+  try {
+   const {error} = await sb.from('applications').insert({
+    user_id:me.id, opportunity_id:id, cv_id:values.get('cv'), ...(question ? {application_answer:answer} : {})
+   });
+   if (error) {
+    popup?.close();
+    if (error.code==='23505') {
+     dialog.close();
+     toast('You have already applied here.');
+     await studentView();
+     return;
+    }
+    feedback.textContent = 'Could not submit your application. Refresh and try again.';
+    return;
+   }
+   if (popup) popup.location = destination;
+   toast(question ? 'Application submitted. Find it under My Applications.' : 'Complete your application in the company form.');
+   await studentView();
+   dialog.close();
+   $('#apps')?.scrollIntoView({block:'start'});
+  } finally { button.disabled = false; }
+ });
+}
 async function delCv(id){const c=D.cvs.find(x=>x.id===id);if(!confirm('Delete this CV? This cannot be undone.'))return;
  const{error}=await sb.from('cvs').delete().eq('id',id);if(error)return toast(error.message);
  const{error:storageError}=await sb.storage.from('cvs').remove([c.path]);
@@ -515,9 +565,21 @@ async function adminView(t='ov'){
  if(t==='users'){
   B.innerHTML=`<div class=sec><div style="display:flex;gap:10px;margin-bottom:10px"><input id=sq placeholder="Search by name, college, course, phone or email..." oninput="userRows(this.value)" style="margin:0"><button class="btn dk" style="white-space:nowrap" onclick="exportCsv()">Export CSV</button></div><div style="overflow:auto"><table><thead><tr><th>Student</th><th>College / Course</th><th>Contact</th><th>CVs (ATS)</th><th>Applied to</th><th>Status / Action</th></tr></thead><tbody id=ur></tbody></table></div></div>`;userRows('')}
  if(t==='apps'){
-  B.innerHTML=`<div class=sec style="overflow:auto"><table><tr><th>Student</th><th>College</th><th>Opportunity</th><th>CV used</th><th>Date</th></tr>${A.a.map(y=>{const s=U(y.user_id);return `<tr><td><b>${esc(s.name)}</b><br><small class=mut>${esc(s.phone)}</small></td><td>${esc(s.college)}</td><td>${esc(y.opportunities?.title)}<br><small class=mut>${esc(y.opportunities?.company)}</small></td><td>${cvLink(y.cvs)}</td><td>${new Date(y.created_at).toLocaleDateString()}</td></tr>`}).join('')}</table></div>`}
+  B.innerHTML=`<div class=sec style="overflow:auto"><table><tr><th>Student</th><th>College</th><th>Opportunity</th><th>CV used</th><th>Response</th><th>Date</th></tr>${A.a.map(y=>{const s=U(y.user_id);return `<tr><td><b>${esc(s.name)}</b><br><small class=mut>${esc(s.phone)}</small></td><td>${esc(s.college)}</td><td>${esc(y.opportunities?.title)}<br><small class=mut>${esc(y.opportunities?.company)}</small></td><td>${cvLink(y.cvs)}</td><td>${y.application_answer != null ? `<details class="application-answer"><summary>View answer</summary><p>${esc(y.application_answer)}</p></details>` : '<span class="mut">External form</span>'}</td><td>${new Date(y.created_at).toLocaleDateString()}</td></tr>`}).join('')}</table></div>`}
  if(t==='opps'){
-  B.innerHTML=`<div class=sec><h3>Add opportunity</h3><input id=ti placeholder="Title (e.g. Content Intern)"><input id=co placeholder="Company name"><input id=lo placeholder="Location (Remote / City)"><input id=du placeholder="Duration (e.g. 3 Months)"><select id=pt><option>Paid</option><option>Stipend</option><option>Unpaid</option></select><label class=mut>Company logo</label><input type=file id=lg accept="image/*"><input id=al placeholder="Apply link (company form or website)"><button class=btn onclick="addOpp()">Publish opportunity</button></div><div class=sec><h3>Live opportunities</h3>${A.o.map(x=>`<div class=row><div class=lg>${x.logo_url?`<img class=lg src="${esc(x.logo_url)}">`:ini(x.company)}</div><div class=g><b>${esc(x.title)}</b><br><small class=mut>${esc(x.company)} • ${esc(x.duration)} • ${esc(x.pay_type)}</small></div><span class=pill>${A.a.filter(y=>y.opportunity_id===x.id).length} applied</span><button class="btn sm dk" onclick="del('opportunities','${x.id}','opps')">Delete</button></div>`).join('')||'<p class=mut>None yet.</p>'}</div>`}
+  B.innerHTML=`<div class="sec"><h3>Add opportunity</h3><form class="workspace-form" onsubmit="event.preventDefault();addOpp(this)">
+   <label>Role title<input id="ti" required></label><label>Company name<input id="co" required></label>
+   <label>Location<input id="lo" placeholder="Remote or city" required></label><label>Duration<input id="du" placeholder="e.g. 3 months" required></label>
+   <label>Pay type<select id="pt"><option>Paid</option><option>Stipend</option><option>Unpaid</option></select></label>
+   <label>Company logo<input type="file" id="lg" accept="image/*"></label>
+   <label>Application method<select id="application-method" onchange="setOpportunityMethod()"><option value="native">Apply on SkillZea</option><option value="external">External company form</option></select></label>
+   <label id="question-field">Applicant question<input id="application-question" maxlength="240" value="Why are you interested in this opportunity?" required></label>
+   <label id="link-field" hidden>Company form URL<input type="url" id="al" disabled></label>
+   <div><button class="btn" type="submit">Publish opportunity</button></div>
+  </form></div><div class="sec"><h3>Live opportunities</h3>
+   ${A.o.map(x=>`<div class="row"><div class="lg">${x.logo_url?`<img class="lg" src="${esc(x.logo_url)}" alt="">`:ini(x.company)}</div><div class="g"><b>${esc(x.title)}</b><br><small class="mut">${esc(x.company)} · ${esc(x.duration)} · ${esc(x.pay_type)} · ${x.application_question?'SkillZea form':'External application'}</small></div>
+   <span class="pill">${A.a.filter(y=>y.opportunity_id===x.id).length} applied</span><button class="btn sm dk" onclick="del('opportunities','${x.id}','opps')">Delete</button></div>`).join('')||'<p class="mut">None yet.</p>'}</div>`;
+ }
  if(t==='batches'){
   B.innerHTML=`<details class="sec"><summary>Add a course</summary><form class="workspace-form" onsubmit="event.preventDefault();addBatch()">
     <label>Course name<input id="cn" required></label><label>Mentor name<input id="mn"></label>
@@ -560,7 +622,33 @@ async function enroll(){const u=v('es');if(!u)return toast('No student to enroll
 async function setProg(id,val){const n=Math.max(0,Math.min(100,parseInt(val)||0));const{error}=await sb.from('enrollments').update({progress:n}).eq('id',id);toast(error?error.message:'Progress saved')}
 async function unenroll(id){if(confirm('Remove this student from the batch?'))done(await sb.from('enrollments').delete().eq('id',id),'enr')}
 const done=(r,t)=>r.error?toast(r.error.message):(toast('Saved'),adminView(t));
-async function addOpp(){const logo=await pub($('#lg').files[0]);done(await sb.from('opportunities').insert({title:v('ti'),company:v('co'),location:v('lo'),duration:v('du'),pay_type:v('pt'),logo_url:logo,apply_link:v('al')}),'opps')}
+function setOpportunityMethod(){
+ const native = v('application-method')==='native';
+ $('#question-field').hidden = !native;
+ $('#application-question').disabled = !native;
+ $('#link-field').hidden = native;
+ $('#al').disabled = native;
+ $('#al').required = !native;
+}
+async function addOpp(form){
+ const native = v('application-method')==='native';
+ const question = native ? v('application-question') : null;
+ const link = native ? null : webUrl(v('al'));
+ if (![v('ti'),v('co'),v('lo'),v('du'),question || link].every(Boolean)) {
+  return toast('Enter the opportunity details and a valid application question or form URL.');
+ }
+ const button = form.querySelector('[type="submit"]');
+ button.disabled = true;
+ try {
+  const file = $('#lg').files[0];
+  const logo = await pub(file);
+  if (file && !logo) return;
+  done(await sb.from('opportunities').insert({
+   title:v('ti'), company:v('co'), location:v('lo'), duration:v('du'), pay_type:v('pt'),
+   logo_url:logo, apply_link:link, application_question:question
+  }),'opps');
+ } finally { button.disabled = false; }
+}
 async function addBatch(){
  const form = $('#cn').form;
  const button = form.querySelector('[type="submit"]');
