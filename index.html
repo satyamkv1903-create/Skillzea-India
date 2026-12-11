@@ -536,12 +536,12 @@ function showAtsDetails(id){
 }
 
 /* ---------- ADMIN ---------- */
-const tabs={ov:['chart','Overview'],users:['users','Students'],apps:['check','Applications'],opps:['briefcase','Opportunities'],batches:['book','Courses'],reg:['check','Registrations'],enr:['award','Enrollments & Certificates'],ups:['bell','Updates']};
+const tabs={ov:['chart','Overview'],users:['users','Students'],apps:['check','Applications'],exports:['file','Applicant Exports'],opps:['briefcase','Opportunities'],batches:['book','Courses'],reg:['check','Registrations'],enr:['award','Enrollments & Certificates'],ups:['bell','Updates']};
 let A={};
 const st=(n,l)=>`<div class=stat><span>${l}</span><b>${n}</b></div>`;
 const U=id=>A.p.find(x=>x.id===id)||{};
 const cvLink=c=>c?`<button class="text-button" type="button" data-cv-path="${esc(c.path)}" onclick="openCv(this.dataset.cvPath)">${esc(c.name)}</button>`:'<span class=mut>deleted</span>';
-async function adminView(t='ov'){
+async function adminView(t='ov',opportunityId=''){
  $('#app').style.display='';
  const q=(x,o)=>sb.from(x).select(o||'*').order('created_at',{ascending:false});
  const[p,c,a,o,b,u,en,ce]=await Promise.all([sb.from('profiles').select('*').neq('role','admin').order('name'),q('cvs'),q('applications','*,opportunities(title,company),cvs(name,path)'),q('opportunities'),q('batches'),q('updates'),q('enrollments'),q('certificates')]);
@@ -566,6 +566,20 @@ async function adminView(t='ov'){
   B.innerHTML=`<div class=sec><div style="display:flex;gap:10px;margin-bottom:10px"><input id=sq placeholder="Search by name, college, course, phone or email..." oninput="userRows(this.value)" style="margin:0"><button class="btn dk" style="white-space:nowrap" onclick="exportCsv()">Export CSV</button></div><div style="overflow:auto"><table><thead><tr><th>Student</th><th>College / Course</th><th>Contact</th><th>CVs (ATS)</th><th>Applied to</th><th>Status / Action</th></tr></thead><tbody id=ur></tbody></table></div></div>`;userRows('')}
  if(t==='apps'){
   B.innerHTML=`<div class=sec style="overflow:auto"><table><tr><th>Student</th><th>College</th><th>Opportunity</th><th>CV used</th><th>Response</th><th>Date</th></tr>${A.a.map(y=>{const s=U(y.user_id);return `<tr><td><b>${esc(s.name)}</b><br><small class=mut>${esc(s.phone)}</small></td><td>${esc(s.college)}</td><td>${esc(y.opportunities?.title)}<br><small class=mut>${esc(y.opportunities?.company)}</small></td><td>${cvLink(y.cvs)}</td><td>${y.application_answer != null ? `<details class="application-answer"><summary>View answer</summary><p>${esc(y.application_answer)}</p></details>` : '<span class="mut">External form</span>'}</td><td>${new Date(y.created_at).toLocaleDateString()}</td></tr>`}).join('')}</table></div>`}
+ if(t==='exports'){
+  B.innerHTML=`<section class="sec" aria-labelledby="applicant-export-title">
+   <h3 id="applicant-export-title">Download applicants by opportunity</h3>
+   <p class="mut">Choose a listing to download a CSV you can share with that company.</p>
+   ${A.o.length ? `<form id="applicant-export-form" class="workspace-form">
+    <label>Company and role<select name="opportunity" required>
+     <option value="">Choose a listing</option>
+     ${A.o.map(item=>`<option value="${item.id}" ${item.id===opportunityId?'selected':''}>${esc(item.company)} — ${esc(item.title)}${item.created_at ? ' · '+new Date(item.created_at).toLocaleDateString('en-IN') : ''}</option>`).join('')}
+    </select></label>
+    <div class="action-row"><button class="btn" type="submit">Download applicant CSV</button></div>
+   </form><p class="mut" id="applicant-export-feedback" role="status"></p>` : '<p>No opportunities available to export.</p>'}
+  </section>`;
+  $('#applicant-export-form')?.addEventListener('submit',exportApplicants);
+ }
  if(t==='opps'){
   B.innerHTML=`<div class="sec"><h3>Add opportunity</h3><form class="workspace-form" onsubmit="event.preventDefault();addOpp(this)">
    <label>Role title<input id="ti" required></label><label>Company name<input id="co" required></label>
@@ -578,7 +592,7 @@ async function adminView(t='ov'){
    <div><button class="btn" type="submit">Publish opportunity</button></div>
   </form></div><div class="sec"><h3>Live opportunities</h3>
    ${A.o.map(x=>`<div class="row"><div class="lg">${x.logo_url?`<img class="lg" src="${esc(x.logo_url)}" alt="">`:ini(x.company)}</div><div class="g"><b>${esc(x.title)}</b><br><small class="mut">${esc(x.company)} · ${esc(x.duration)} · ${esc(x.pay_type)} · ${x.application_question?'SkillZea form':'External application'}</small></div>
-   <span class="pill">${A.a.filter(y=>y.opportunity_id===x.id).length} applied</span><button class="btn sm dk" onclick="del('opportunities','${x.id}','opps')">Delete</button></div>`).join('')||'<p class="mut">None yet.</p>'}</div>`;
+   <span class="pill">${A.a.filter(y=>y.opportunity_id===x.id).length} applied</span><button class="btn sm" type="button" onclick="adminView('exports','${x.id}')">Export applicants</button><button class="btn sm dk" onclick="del('opportunities','${x.id}','opps')">Delete</button></div>`).join('')||'<p class="mut">None yet.</p>'}</div>`;
  }
  if(t==='batches'){
   B.innerHTML=`<details class="sec"><summary>Add a course</summary><form class="workspace-form" onsubmit="event.preventDefault();addBatch()">
@@ -615,9 +629,75 @@ async function setStatus(id,st){const s=U(id),word=st==='banned'?'BAN':'BLOCK';
  const{error}=await sb.from('profiles').update({status:st}).eq('id',id);error?toast(error.message):(toast('Done'),adminView('users'))}
 function userRows(q){q=(q||'').toLowerCase();
  $('#ur').innerHTML=A.p.filter(s=>[s.name,s.college,s.course,s.phone,s.email].join(' ').toLowerCase().includes(q)).map(s=>`<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.college)}<br><small class=mut>${esc(s.course)}</small></td><td>${esc(s.phone)}<br><small class=mut>${esc(s.email)}</small></td><td>${A.c.filter(x=>x.user_id===s.id).map(x=>`${cvLink(x)}${x.ats_score!=null?` <span class=pill>${x.ats_score}</span>`:''}`).join('<br>')||'<span class=mut>none</span>'}</td><td>${A.a.filter(x=>x.user_id===s.id).map(x=>esc(x.opportunities?.title)).join('<br>')||'<span class=mut>none</span>'}</td><td>${statusCell(s)}</td></tr>`).join('')||'<tr><td colspan=6 class=mut>No students found.</td></tr>'}
-function exportCsv(){const e=x=>'"'+String(x??'').replace(/"/g,'""')+'"';
+function downloadCsv(filename, rows){
+ const csvCell = value => {
+  const text = String(value ?? '');
+  const safe = /^[\t\r\n]|^[\s\u0000-\u001f]*[=+\-@＝＋－＠]/u.test(text) ? "'" + text : text;
+  return '"' + safe.replace(/"/g,'""') + '"';
+ };
+ const csv = rows.map(row=>row.map(csvCell).join(',')).join('\r\n');
+ const url = URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));
+ const link = document.createElement('a');
+ link.href = url;
+ link.download = filename;
+ document.body.append(link);
+ link.click();
+ link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function exportCsv(){
  const rows=[['Name','College','Course','Phone','Email','CVs','Applications'],...A.p.map(s=>[s.name,s.college,s.course,s.phone,s.email,A.c.filter(x=>x.user_id===s.id).length,A.a.filter(x=>x.user_id===s.id).length])];
- const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(e).join(',')).join('\n')],{type:'text/csv'}));l.download='skillzea_students.csv';l.click()}
+ downloadCsv('skillzea_students.csv',rows);
+}
+async function exportApplicants(event){
+ event.preventDefault();
+ if (me?.role!=='admin') return;
+ const form = event.currentTarget;
+ const listing = A.o.find(item=>item.id===form.elements.opportunity.value);
+ if (!listing) return;
+ const button = event.submitter;
+ const feedback = $('#applicant-export-feedback');
+ button.disabled = true;
+ form.elements.opportunity.disabled = true;
+ feedback.textContent = 'Preparing CSV…';
+ try {
+  const rows = [];
+  let cursor;
+  for (;;) {
+   const query = sb.from('applications')
+    .select('id,created_at,application_answer,profiles(name,college,course,email,phone),cvs(name)')
+    .eq('opportunity_id',listing.id).order('id').limit(500);
+   const {data,error} = await (cursor ? query.gt('id',cursor) : query);
+   if (error) throw error;
+   if (!data.length) break;
+   rows.push(...data);
+   cursor = data.at(-1).id;
+  }
+  if (!form.isConnected || me?.role!=='admin') return;
+  if (!rows.length) {
+   feedback.textContent = 'This listing has no applications yet.';
+   return;
+  }
+  const header = ['Company','Role','Applicant name','Email','Phone','College','Course','CV filename','Application method','Applicant question','Applicant answer','Recorded at (UTC)'];
+  rows.sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
+  const values = rows.map(row=>{
+   const profile = row.profiles || {};
+   const native = row.application_answer != null;
+   return [listing.company,listing.title,profile.name,profile.email,profile.phone,profile.college,profile.course,
+    row.cvs?.name,native ? 'Submitted on SkillZea' : 'External form handoff recorded',
+    native ? listing.application_question : '',row.application_answer,row.created_at ? new Date(row.created_at).toISOString() : ''];
+  });
+  const slug = `${listing.company}-${listing.title}`.normalize('NFKD').toLowerCase()
+   .replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80);
+  downloadCsv(`skillzea-${slug ? slug+'-' : ''}${listing.id.slice(0,8)}-applicants.csv`,[header,...values]);
+  feedback.textContent = `CSV downloaded with ${rows.length} ${rows.length===1?'application':'applications'}.`;
+ } catch {
+  feedback.textContent = 'Could not download applicants. Try again.';
+ } finally {
+  button.disabled = false;
+  form.elements.opportunity.disabled = false;
+ }
+}
 async function enroll(){const u=v('es');if(!u)return toast('No student to enroll');done(await sb.from('enrollments').insert({user_id:u,batch_id:EB}),'enr')}
 async function setProg(id,val){const n=Math.max(0,Math.min(100,parseInt(val)||0));const{error}=await sb.from('enrollments').update({progress:n}).eq('id',id);toast(error?error.message:'Progress saved')}
 async function unenroll(id){if(confirm('Remove this student from the batch?'))done(await sb.from('enrollments').delete().eq('id',id),'enr')}
