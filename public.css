@@ -2,8 +2,7 @@
 .front a{text-decoration:none;color:inherit}
 .front-shell{width:min(1180px,calc(100% - 64px));margin:auto}
 .front-header{position:sticky;top:0;z-index:5;background:#f6fbfaf5;border-bottom:1px solid var(--bd)}
-.front-nav{min-height:84px;display:flex;align-items:center;justify-content:space-between;gap:24px}
-.front-nav .logo{font-size:29px}
+.front-nav{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:24px}
 .front-nav nav,.front-actions{display:flex;align-items:center;gap:28px}
 .front-nav nav a{font-weight:600;font-size:13px;color:#315258}
 .front-nav nav a:hover,.front-footer a:hover{color:#08736d;text-decoration:underline}
@@ -15,8 +14,8 @@
 .front :focus-visible,#auth :focus-visible,.review-trigger:focus-visible{outline:3px solid #16837d;outline-offset:3px}
 .front main{padding:0}
 .front section[id]{scroll-margin-top:100px}
-.front-hero{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:7%;min-height:530px;padding-block:70px}
-.front-hero h1{font-size:clamp(42px,6vw,82px);line-height:1.02;letter-spacing:-.065em;margin:0 0 22px;max-width:670px}
+.front-hero{display:grid;grid-template-columns:1.23fr 1fr;align-items:center;gap:7%;min-height:560px;padding-block:72px}
+.front-hero h1{font-size:clamp(46px,6.4vw,91px);line-height:1.02;letter-spacing:-.065em;margin:0 0 22px;max-width:670px}
 .front-hero h1 span{color:#08736d}
 .front-lead{color:#3c5a60;font-size:clamp(15px,1.45vw,18px);max-width:520px;line-height:1.65;margin:0 0 27px}
 .front-preview{background:#0d2a2f;border-radius:26px;color:white;padding:31px;box-shadow:0 23px 75px #0e484629}
@@ -52,19 +51,13 @@
 #auth .back-explore{display:block;margin:0 0 20px;color:#096e69;font-weight:600}
 @media(max-width:850px){
  .front-shell{width:calc(100% - 40px)}
- .front-nav nav{display:none}
- .front-hero{min-height:0;grid-template-columns:1fr;gap:28px;padding-block:53px}
  .front-ats{grid-template-columns:1fr;gap:24px}
 }
 @media(max-width:540px){
  .front-shell{width:calc(100% - 28px)}
  .front-nav{min-height:69px;gap:8px}
- .front-nav .logo{font-size:25px}
- .front-nav .logo small{font-size:10px;padding-inline:5px}
  .front .btn{font-size:12px;min-height:42px;padding-inline:12px}
  .front-actions{gap:5px;flex-wrap:wrap}
- .front-hero{padding-block:35px}
- .front-cards{grid-template-columns:1fr}
  .front-band,.front-ats{padding-block:38px}
  .front-preview,.front-form,.review-output{padding:17px}
 }
@@ -72,7 +65,6 @@
 #public-contact,.action-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px}
 #public-contact a{font-weight:600}
 #public-contact a:hover{text-decoration:underline}
-.front-start{margin-top:22px}
 .btn{min-height:42px;border-radius:12px}
 .btn.sm{min-height:36px}
 .btn:disabled,.text-button:disabled{opacity:.55;cursor:default;transform:none;box-shadow:none}
@@ -101,3 +93,58 @@ a.btn{text-decoration:none}
 .form-feedback{color:#8d2c20}
 @media(max-width:900px){.workspace-nav .logo{width:100%;margin-bottom:4px}}
 @media(prefers-reduced-motion:reduce){button,.btn,a{transition:none}}
+
+/* Public landing page */
+.front-skip{position:fixed;top:10px;left:12px;z-index:10;padding:10px 16px;background:#fff;border-radius:8px;transform:translateY(-160%)}
+.front-skip:focus{transform:none}
+.front .front-brand{font-size:clamp(25px,4vw,34px);font-weight:700;letter-spacing:-.065em;line-height:1.15;white-space:nowrap}
+.front-brand span{color:#08736d}
+.front-hero-note{margin:14px 0 0;color:#466469;font-size:13px}
+.front-preview{position:relative;background:linear-gradient(145deg,#102d32,#123e3d);padding:clamp(23px,3.3vw,38px);border:1px solid #1a4a49}
+.front-preview h2{font-size:clamp(23px,3vw,33px);margin-bottom:22px}
+.front-preview a{min-height:72px}
+.front-preview a small,.front-social-links a small{display:block;margin-top:3px;font-size:12px;font-weight:400}
+.front-preview a small{color:#b8dad8}
+.front-preview a>span:first-child{width:43px;height:43px}
+.front-card-icon{display:grid;place-items:center;width:43px;height:43px;border-radius:12px;background:#d9f5f1;color:#075e59}
+.front-cards .front-card-icon{margin-bottom:18px}
+.front-cards article{display:flex;flex-direction:column;align-items:flex-start;min-height:238px;padding:26px}
+.front .text-button{display:inline-flex;align-items:center;gap:6px;color:#096761;text-align:left}
+.front-cards .text-button{margin-top:auto;padding-top:15px}
+.front-community{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;margin-top:28px}
+.front-social-feature,.front-social-links>a{background:#f6fbfa;border:1px solid var(--bd);border-radius:18px}
+.front-social-feature{padding:25px}
+.front-social-feature>.front-card-icon{margin-bottom:12px}
+.front-social-feature h3{margin:6px 0 8px;line-height:1.2;font-size:clamp(20px,2.5vw,29px);letter-spacing:-.025em}
+.front-social-feature .btn{margin:18px 12px 0 0}
+.front-social-feature .text-button{margin-top:8px}
+.front-social-links{display:grid;gap:10px}
+.front-social-links>a{display:flex;align-items:center;gap:14px;padding:14px 18px}
+.front-social-links>a:hover{background:#e9f9f6}
+.front-social-links>a>span:last-child{margin-left:auto;color:#08736d}
+.front-social-links small{color:#3b5d62}
+.front-faq{display:grid;grid-template-columns:.8fr 1.2fr;gap:7%;padding-block:65px}
+.front-faq h2+p{margin-bottom:8px}
+.front-faq details{padding:14px 0;border-bottom:1px solid var(--bd)}
+.front-faq details:first-child{border-top:1px solid var(--bd)}
+.front-faq summary{cursor:pointer;font-weight:600}
+.front-faq details p,.front-footer p{margin:8px 0 0;color:#3b5d62}
+.front-footer{background:#e9f9f8;padding-block:30px}
+.front-footer .front-shell{align-items:center}
+@media(max-width:850px){
+ .front-hero{min-height:0;grid-template-columns:1fr;gap:28px;padding-block:48px}
+ .front-cards{grid-template-columns:1fr}
+ .front-cards article{min-height:0}
+ .front-nav nav{display:flex;order:3;width:100%;gap:24px;padding-bottom:12px}
+ .front-nav{flex-wrap:wrap;gap:8px 14px;padding-top:12px}
+ .front section[id],.front article[id]{scroll-margin-top:125px}
+ .front-community,.front-faq{grid-template-columns:1fr}
+ .front-faq{gap:18px;padding-block:44px}
+}
+@media(max-width:540px){
+ .front-hero{padding-block:35px}
+ .front-hero h1{font-size:clamp(43px,12vw,62px)}
+ .front-cards article,.front-social-feature{padding:20px}
+ .front-preview a{font-size:13px}
+ .front-preview a small{font-size:11px}
+}
