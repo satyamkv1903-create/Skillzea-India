@@ -15,10 +15,10 @@ function companyLoginView(){
   <p class="mut">Use the email address SkillZea assigned to your opportunity.</p>
   <form id="recruiter-email-form">
    <label>Company email<input name="email" type="email" required maxlength="254" autocomplete="email"></label>
-   <button class="btn" type="submit">Email me a sign-in link</button>
+   <button class="btn" type="submit">Send OTP</button>
   </form>
   <form id="recruiter-code-form" hidden>
-   <label>Sign-in code<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" required></label>
+   <label>One-time code<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" required></label>
    <button class="btn" type="submit">Verify code</button>
   </form>
   <p id="recruiter-signin-status" role="status"></p></div>`;
@@ -31,18 +31,21 @@ function companyLoginView(){
   const email = emailForm.elements.email.value.trim().toLowerCase();
   const button = event.submitter;
   button.disabled = true;
-  status.textContent = 'Sending sign-in email…';
+  status.textContent = 'Sending your code…';
   try {
    const redirect = new URL('/',location.origin);
    redirect.searchParams.set('portal','company');
    const {error} = await sb.auth.signInWithOtp({email,options:{emailRedirectTo:redirect.href}});
    if (error) {
-    status.textContent = 'Could not send the sign-in email. Try again later or contact SkillZea.';
+    status.textContent = 'Could not send a code. Try again later or contact SkillZea.';
     return;
    }
    sentTo = email;
    codeForm.hidden = false;
-   status.textContent = 'Check your inbox and spam folder. Open the link in the email, or enter its sign-in code.';
+   codeForm.elements.code.value = '';
+   codeForm.elements.code.focus();
+   button.textContent = 'Resend OTP';
+   status.textContent = 'Check your inbox and spam folder, then enter the one-time code here.';
   } finally { button.disabled = false; }
  });
  codeForm.addEventListener('submit',async event=>{
@@ -52,7 +55,7 @@ function companyLoginView(){
   try {
    const {error} = await sb.auth.verifyOtp({email:sentTo,token:codeForm.elements.code.value.trim(),type:'email'});
    if (error) {
-    status.textContent = 'This code could not be verified. Request a new sign-in email and try again.';
+    status.textContent = 'This code could not be verified. Request a new OTP and try again.';
     return;
    }
    await boot();
@@ -74,7 +77,7 @@ async function recruiterView(){
  if (!panel.isConnected) return;
  if (error || !listings?.length) {
   panel.innerHTML = `<p role="status">${error ? 'Could not load opportunities. Refresh and try again.'
-   : 'No active opportunities for this sign-in. Use the email link or code for the assigned address, or contact SkillZea.'}</p>`;
+   : 'No active opportunities for this sign-in. Sign in with the one-time code for the assigned address, or contact SkillZea.'}</p>`;
   return;
  }
  panel.innerHTML = `<label for="recruiter-listing">Company and role</label>
