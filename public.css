@@ -148,3 +148,7 @@ a.btn{text-decoration:none}
  .front-preview a{font-size:13px}
  .front-preview a small{font-size:11px}
 }
+
+.application-answer{min-width:7rem;max-width:32rem}
+.application-answer summary{font-size:13px}
+.application-answer p{white-space:pre-wrap;overflow-wrap:anywhere}
