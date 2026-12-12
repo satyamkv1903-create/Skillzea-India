@@ -149,7 +149,7 @@ async function renderRegistrations(container) {
  <div class="table-scroll"><table><thead><tr><th>Student</th><th>Batch</th><th>Fee</th><th>UPI reference</th><th>Status</th></tr></thead><tbody>
  ${data.map(row=>`<tr><td><strong>${esc(U(row.user_id).name)}</strong><br>${esc(U(row.user_id).email)}</td>
   <td>${esc(A.b.find(batch=>batch.id===row.batch_id)?.course_name)}</td><td>${money(row.amount)}</td>
-  <td>${esc(row.payment_reference || '—')}</td><td>${esc(row.status)}
+  <td>${esc(row.payment_reference || '–')}</td><td>${esc(row.status)}
   ${row.status==='pending' ? `<div class="action-row"><button class="btn sm" data-approve="true" data-id="${row.id}">Approve</button>
    <button class="text-button" data-approve="false" data-id="${row.id}">Decline</button></div>` : ''}</td></tr>`).join('')}
  </tbody></table></div></div>`;
@@ -166,3 +166,4 @@ async function renderRegistrations(container) {
   } finally { button.disabled=false; }
  }));
 }
+

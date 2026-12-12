@@ -81,7 +81,7 @@ async function recruiterView(){
   return;
  }
  panel.innerHTML = `<label for="recruiter-listing">Company and role</label>
-  <select id="recruiter-listing">${listings.map(row=>`<option value="${row.id}">${esc(row.company)} — ${esc(row.title)}</option>`).join('')}</select>
+  <select id="recruiter-listing">${listings.map(row=>`<option value="${row.id}">${esc(row.company)} – ${esc(row.title)}</option>`).join('')}</select>
   <div id="recruiter-applicants"></div>`;
  const select = panel.querySelector('select'), output = panel.querySelector('#recruiter-applicants');
 
@@ -145,3 +145,4 @@ function manageRecruiter(id){
   } finally { button.disabled = false; }
  });
 }
+

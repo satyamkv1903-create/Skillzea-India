@@ -1,15 +1,85 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SkillZea | Learn, Build Skills & Find Internships</title>
-<meta name="description" content="SkillZea helps students build career-ready skills, explore internships, manage courses and improve their CVs.">
-<meta name="theme-color" content="#5edcda">
+<meta name="google-site-verification" content="ODmncudb2mOW_S-nLWGsj3MEv7TvUvWrhEwQA-_evJc" />
+<title>Peer Learning for College Students in India | SkillZea</title>
+<meta name="description" content="Learn with peers and mentors, explore courses and internships for college students in India, and check your CV. Start with a project you can share today.">
 <link rel="canonical" href="https://skillzeaindia.netlify.app/">
-<meta property="og:type" content="website">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#5edcda">
+<meta property="og:title" content="Peer Learning for College Students in India | SkillZea">
+<meta property="og:description" content="Learn with peers and mentors, explore courses and internships for college students in India, and check your CV. Start with a project you can share today.">
 <meta property="og:url" content="https://skillzeaindia.netlify.app/">
-<meta property="og:title" content="SkillZea India | Build skills. Find your next move.">
-<meta property="og:description" content="Learn with mentors, explore internships and check your CV with SkillZea India.">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<style>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SkillZea India">
+<meta property="og:image" content="https://skillzeaindia.netlify.app/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SkillZea India: Learn with peers. Find your first internship.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Peer Learning for College Students in India | SkillZea">
+<meta name="twitter:description" content="Learn with peers and mentors, explore courses and internships for college students in India, and check your CV. Start with a project you can share today.">
+<meta name="twitter:image" content="https://skillzeaindia.netlify.app/og-image.png">
+<meta name="twitter:image:alt" content="SkillZea India: Learn with peers. Find your first internship.">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "SkillZea India",
+  "url": "https://skillzeaindia.netlify.app/"
+}</script>
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Do I need an account?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "You can use the CV checker without an account. Sign up to browse your student dashboard, register for a batch or apply for an internship."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I join a batch?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Create an account, choose a batch and follow its registration instructions. Once you’re enrolled, open My Batches to enter your classroom."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What does my CV score mean?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It’s a guide to areas you can improve, like structure and keyword coverage. Employers use their own screening criteria."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "When can I download my certificate?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Your certificate appears in your dashboard after your mentor approves your work and SkillZea issues it."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What can I put on a CV without work experience?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Use a class project, volunteer task or practice sample. Explain your own contribution and what you made."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How can I choose a skill in first year?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Try a small task like editing a notice or organising a spreadsheet. Ask a classmate to test it and see which part you enjoy improving."
+      }
+    }
+  ]
+}</script>
+<!-- Optional sameAs after verification: [INSTAGRAM_URL] [LINKEDIN_URL] --><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet"><style>
 :root{--t:#4ee6e0;--tb:#e6faf9;--ink:#0d2a2f;--mut:#6b7f83;--bd:#dcecec}
 *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;font-family:Poppins,sans-serif;color:var(--ink);background:#f4fbfb;font-size:14px}
 button,input,select,textarea{font:inherit}input,select,textarea{width:100%;padding:11px 14px;border:1px solid var(--bd);border-radius:12px;margin:5px 0;background:#fff}
@@ -137,7 +207,7 @@ input:focus,select:focus,textarea:focus{border-color:#58c9c4;box-shadow:0 0 0 3p
 #classroom button,#classroom .btn{margin:3px}
 #classroom [hidden]{display:none}
 #classroom .classroom-error{color:#99252a}
-</style><link rel="stylesheet" href="public.css"></head><body>
+</style><link rel="stylesheet" href="/public.css"><link rel="stylesheet" href="/guides.css"></head><body>
 <div class="front" id="public-home">
   <a class="front-skip" href="#front-main">Skip to content</a>
   <header class="front-header">
@@ -146,17 +216,17 @@ input:focus,select:focus,textarea:focus{border-color:#58c9c4;box-shadow:0 0 0 3p
       <nav aria-label="Explore SkillZea"><a href="#explore">Explore</a><a href="#public-ats">CV Checker</a><a href="#community">Community</a><a href="?portal=company">Company login</a></nav>
       <div class="front-actions"><button class="btn front-outline" type="button" onclick="authView()">Log in</button><button class="btn dk" type="button" onclick="authView('signup')">Sign up</button></div>
     </div>
-  </header>
+<nav class="links" aria-label="Student guides"><a href="/" aria-current="page">Home</a><a href="/internships-for-college-students-india/">Internships in India</a><a href="/cv-for-students-with-no-experience/">CV guide</a><a href="/skills-to-learn-in-college/">Skills roadmap</a><a href="/how-to-get-your-first-internship/">First internship</a></nav></header>
   <main id="front-main" tabindex="-1">
     <section class="front-shell front-hero" aria-labelledby="front-title">
       <div>
-        <h1 id="front-title">Build skills.<br><span>Find your next move.</span></h1>
+        <h1 id="front-title">Peer learning for <span>college students in India</span></h1>
         <p class="front-lead">Learn from mentors, find internships and get your CV ready for the roles you want.</p>
         <div class="front-actions"><button class="btn dk" type="button" onclick="authView('signup')">Create a free account <span aria-hidden="true">↗</span></button><a class="btn front-outline" href="#public-ats">Check my CV</a></div>
         <p class="front-hero-note">You can try the CV checker without signing up.</p>
       </div>
       <div class="front-preview">
-        <h2>Where do you want to start?</h2>
+        <h2>College skills and career tools</h2>
         <a href="#courses-info"><span data-front-icon="book" aria-hidden="true"></span><span><strong>Learn with a mentor</strong><small>Live batches, assignments and feedback</small></span><span aria-hidden="true">↗</span></a>
         <a href="#internships-info"><span data-front-icon="briefcase" aria-hidden="true"></span><span><strong>Explore internships</strong><small>Find roles that fit your skills</small></span><span aria-hidden="true">↗</span></a>
         <a href="#public-ats"><span data-front-icon="file" aria-hidden="true"></span><span><strong>Review your CV</strong><small>Get a score and practical suggestions</small></span><span aria-hidden="true">↗</span></a>
@@ -164,7 +234,7 @@ input:focus,select:focus,textarea:focus{border-color:#58c9c4;box-shadow:0 0 0 3p
     </section>
     <section class="front-band" id="explore" aria-labelledby="explore-title">
       <div class="front-shell">
-        <h2 id="explore-title">Learn, practise, apply</h2>
+        <h2 id="explore-title">Courses, mentors and student internships</h2>
         <p>Find all three in your student dashboard.</p>
         <div class="front-cards">
           <article id="courses-info"><span class="front-card-icon" data-front-icon="book" aria-hidden="true"></span><h3>Mentor-led classes</h3><p>Review the batch schedule and fee before registering. Once enrolled, find lessons, assignments and mentor feedback in your classroom.</p><button class="text-button" type="button" onclick="authView('signup')">Get started <span aria-hidden="true">→</span></button></article>
@@ -175,7 +245,7 @@ input:focus,select:focus,textarea:focus{border-color:#58c9c4;box-shadow:0 0 0 3p
     </section>
     <section class="front-shell front-ats" id="public-ats">
       <div>
-        <h2>Free CV ATS checker</h2>
+        <h2>Free ATS CV checker for students</h2>
         <p>Get a score out of 100, see what affected it, and compare your CV with a job description. This is a guide to improving your CV. Employers use their own screening criteria.</p>
         <div class="review-output" id="public-review" aria-live="polite" hidden></div>
       </div>
@@ -189,9 +259,21 @@ input:focus,select:focus,textarea:focus{border-color:#58c9c4;box-shadow:0 0 0 3p
         <p class="front-caption">Your file and text stay in this browser during the check.</p>
       </form>
     </section>
-    <section class="front-band" id="community" aria-labelledby="community-title">
+    <section class="reading" aria-label="Getting started"><h3>Start with a task you already do</h3>
+<p>If you’re in first year and your CV looks empty, start with your last group assignment. Think about the part your friends trusted you to handle. Maybe you checked the totals, rewrote the introduction or made a presentation easier to follow. Pick one task you would happily try again.</p>
+<p>Now give yourself a small brief. Suppose your class has to choose an industrial visit. Compare two possible destinations in a spreadsheet, including travel time, cost and what students would learn. Write a short recommendation for the class group. You now have a reason to practise both analysis and writing.</p>
+<h3>Learn with a peer or mentor</h3>
+<p>Bring a first attempt to a friend before you spend another evening polishing it. Ask which option they would choose based on your comparison and why. If they have to ask whether the cost includes transport, you have found a useful improvement. Update the column heading and check the totals again.</p>
+<p>When you look at a course, decide what you want to be able to make by the end. Take a specific question to a mentor, such as how to compare two trips when only one quote includes lunch. Use the <a href="/skills-to-learn-in-college/">college skills roadmap</a> to plan a few short practice sessions around your timetable.</p>
+<h3>Choose an internship that fits your week</h3>
+<p>Picture a regular week at Delhi University or your own college. Put lectures, practicals, society meetings and travel on a calendar. Mark the hours you can offer even on a busy day. A remote role with a daily call during class can be harder to manage than a nearby weekend project.</p>
+<p>Read one role description and underline the tasks. If it mentions research, ask what the team needs at the end of the week. A list of contacts and a written comparison need different samples. Our <a href="/internships-for-college-students-india/">guide to internships for college students in India</a> helps you compare responsibilities, hours and stipend terms.</p>
+<h3>Give your first CV something specific to say</h3>
+<p>Return to the trip comparison. Explain what you compared, which costs you checked and how you presented the recommendation. Call it a class project or a practice exercise, whichever is accurate. Leave out classmates’ names and private details when sharing a sample.</p>
+<p>Use the <a href="/cv-for-students-with-no-experience/">student CV writing guide</a> to turn that work into a short project entry. Try the checker with a role description and read the suggestions alongside your draft. Keep the words you can explain in an interview. Then follow the <a href="/how-to-get-your-first-internship/">first internship application guide</a> to write a short note about why you chose the role and what you can show.</p>
+</section><section class="front-band" id="community" aria-labelledby="community-title">
       <div class="front-shell">
-        <h2 id="community-title">Stay in the loop</h2>
+        <h2 id="community-title">Student projects and internship updates</h2>
         <p>Follow SkillZea for internship posts, student stories and community updates.</p>
         <div class="front-community">
           <article class="front-social-feature">
@@ -211,22 +293,22 @@ input:focus,select:focus,textarea:focus{border-color:#58c9c4;box-shadow:0 0 0 3p
       </div>
     </section>
     <section class="front-shell front-faq" id="common-questions" aria-labelledby="faq-title">
-      <div><h2 id="faq-title">Good to know</h2><p>Questions about joining or using SkillZea?</p><a class="text-button" href="mailto:skillzeaindia@zohomail.com">Email the SkillZea team <span aria-hidden="true">↗</span></a></div>
+      <div><h2 id="faq-title">Student questions about SkillZea</h2><p>Questions about joining or using SkillZea?</p><a class="text-button" href="mailto:skillzeaindia@zohomail.com">Email the SkillZea team <span aria-hidden="true">↗</span></a></div>
       <div>
-        <details><summary>Do I need an account?</summary><p>You can use the CV checker without an account. Sign up to browse your student dashboard, register for a batch or apply for an internship.</p></details>
+<details><summary>What can I put on a CV without work experience?</summary><p>Use a class project, volunteer task or practice sample. Explain your own contribution and what you made.</p></details><details><summary>How can I choose a skill in first year?</summary><p>Try a small task like editing a notice or organising a spreadsheet. Ask a classmate to test it and see which part you enjoy improving.</p></details><details><summary>Do I need an account?</summary><p>You can use the CV checker without an account. Sign up to browse your student dashboard, register for a batch or apply for an internship.</p></details>
         <details><summary>How do I join a batch?</summary><p>Create an account, choose a batch and follow its registration instructions. Once you’re enrolled, open My Batches to enter your classroom.</p></details>
         <details><summary>What does my CV score mean?</summary><p>It’s a guide to areas you can improve, like structure and keyword coverage. Employers use their own screening criteria.</p></details>
         <details><summary>When can I download my certificate?</summary><p>Your certificate appears in your dashboard after your mentor approves your work and SkillZea issues it.</p></details>
       </div>
     </section>
   </main>
-  <footer class="front-footer"><div class="front-shell"><div><a href="#public-home" class="front-brand" aria-label="SkillZea home">Skill<span>Zea</span></a><p>Evolve. Learn. Conquer.</p></div><nav id="public-contact" aria-label="Contact SkillZea"></nav></div></footer>
+  <footer class="front-footer"><div class="front-shell"><div><a href="#public-home" class="front-brand" aria-label="SkillZea home">Skill<span>Zea</span></a><p>Evolve. Learn. Conquer.</p></div><nav id="public-contact" aria-label="Contact SkillZea"></nav></div><nav class="links" aria-label="Footer pages"><a href="/" aria-current="page">Home</a><a href="/internships-for-college-students-india/">Internships in India</a><a href="/cv-for-students-with-no-experience/">CV guide</a><a href="/skills-to-learn-in-college/">Skills roadmap</a><a href="/how-to-get-your-first-internship/">First internship</a></nav></footer>
 </div>
 <div id="auth" hidden></div><div id="app" hidden></div><div id="toast" role="status"></div>
 <dialog id="classroom" aria-labelledby="classroom-title">
 <header><h2 id="classroom-title">Classroom</h2><button class="btn sm" id="classroom-refresh">Refresh</button><button class="btn sm dk" id="classroom-close">Close</button></header>
 <p id="classroom-error" class="classroom-error" role="status" hidden></p><div id="classroom-content"></div></dialog>
-<script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script>
 window.onerror=(m,u,l)=>{const t=document.getElementById('toast');if(t){t.textContent='Error: '+m+' (line '+l+')';t.classList.add('on')}};
 const SB_URL='https://eyfvjclwqtkjclxmsvhh.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV5ZnZqY2x3cXRramNseG1zdmhoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIxMjU5MzksImV4cCI6MjEwNzcwMTkzOX0._tct5s95gNwn_U59VP1uY5l8qVm1y7NmV8h747Wczxo';
 // Supabase may return to the configured site URL when a redirect is not allowed.
@@ -394,7 +476,7 @@ const batchCard = (batch, actions) => {
   <div class="action-row">${actions ?? register}</div></article>`;
 };
 const alreadyApplied = opportunity => D.apps.some(app => app.opportunity_id===opportunity.id && (!opportunity.application_question || app.application_answer != null));
-const oppRow=o=>{const ap=alreadyApplied(o);return `<div class=row><div class=lg>${o.logo_url?`<img class=lg src="${esc(o.logo_url)}">`:ini(o.company)}</div><div class=g><b>${esc(o.title)}</b>${(Date.now()-new Date(o.created_at))<6048e5?' <span class=pill style="background:#5eeae4">New</span>':''}<br><small class=mut>${esc(o.company)} • ${esc(o.location)}</small></div><span class=dur>${ic('cal')}${esc(o.duration)}</span><span class=pill>${esc(o.pay_type)}</span>${ap?`<button class="btn sm dk" disabled>Applied</button>`:!o.application_question&&!webUrl(o.apply_link)?'<span class="mut">Applications unavailable</span>':`<button class="btn sm" onclick="applyOpen('${o.id}')">Apply Now ${ic('arrow')}</button>`}</div>`};
+const oppRow=o=>{const ap=alreadyApplied(o);return `<div class=row><div class=lg>${o.logo_url?`<img width="44" height="44" loading="lazy" class=lg alt="" src="${esc(o.logo_url)}">`:ini(o.company)}</div><div class=g><b>${esc(o.title)}</b>${(Date.now()-new Date(o.created_at))<6048e5?' <span class=pill style="background:#5eeae4">New</span>':''}<br><small class=mut>${esc(o.company)} • ${esc(o.location)}</small></div><span class=dur>${ic('cal')}${esc(o.duration)}</span><span class=pill>${esc(o.pay_type)}</span>${ap?`<button class="btn sm dk" disabled>Applied</button>`:!o.application_question&&!webUrl(o.apply_link)?'<span class="mut">Applications unavailable</span>':`<button class="btn sm" onclick="applyOpen('${o.id}')">Apply Now ${ic('arrow')}</button>`}</div>`};
 const cvRow=c=>`<div class=row data-cv-result="${c.id}"><div class=g>
  <button class="btn sm" type=button onclick="openSavedCv('${c.id}')">${esc(c.name)}</button>
  ${c.ats_score!=null?`<div class=ats-result><span class=mini-label>CV review score</span> <strong class=ats-score>${esc(c.ats_score)}/100</strong>
@@ -587,7 +669,7 @@ async function adminView(t='ov',opportunityId=''){
    ${A.o.length ? `<form id="applicant-export-form" class="workspace-form">
     <label>Company and role<select name="opportunity" required>
      <option value="">Choose a listing</option>
-     ${A.o.map(item=>`<option value="${item.id}" ${item.id===opportunityId?'selected':''}>${esc(item.company)} — ${esc(item.title)}${item.created_at ? ' · '+new Date(item.created_at).toLocaleDateString('en-IN') : ''}</option>`).join('')}
+     ${A.o.map(item=>`<option value="${item.id}" ${item.id===opportunityId?'selected':''}>${esc(item.company)} – ${esc(item.title)}${item.created_at ? ' · '+new Date(item.created_at).toLocaleDateString('en-IN') : ''}</option>`).join('')}
     </select></label>
     <div class="action-row"><button class="btn" type="submit">Download applicant CSV</button></div>
    </form><p class="mut" id="applicant-export-feedback" role="status"></p>` : '<p>No opportunities available to export.</p>'}
@@ -611,7 +693,7 @@ async function adminView(t='ov',opportunityId=''){
    <label class="recruiter-toggle" id="recruiter-access-field"><input type="checkbox" id="listing-recruiter-access"> Enable recruiter access after payment is confirmed</label>
    <div><button class="btn" type="submit">Publish opportunity</button></div>
   </form></div><div class="sec"><h3>Live opportunities</h3>
-   ${A.o.map(x=>`<div class="row"><div class="lg">${x.logo_url?`<img class="lg" src="${esc(x.logo_url)}" alt="">`:ini(x.company)}</div><div class="g"><b>${esc(x.title)}</b><br><small class="mut">${esc(x.company)} · ${esc(x.duration)} · ${esc(x.pay_type)} · ${x.application_question?'SkillZea form':'External application'}</small>${x.application_question ? `<br><small class="mut">${A.recruiters.find(item=>item.opportunity_id===x.id)?.access_enabled ? 'Recruiter access enabled' : 'Recruiter access off'}</small>` : ''}</div>
+   ${A.o.map(x=>`<div class="row"><div class="lg">${x.logo_url?`<img width="44" height="44" loading="lazy" class="lg" src="${esc(x.logo_url)}" alt="">`:ini(x.company)}</div><div class="g"><b>${esc(x.title)}</b><br><small class="mut">${esc(x.company)} · ${esc(x.duration)} · ${esc(x.pay_type)} · ${x.application_question?'SkillZea form':'External application'}</small>${x.application_question ? `<br><small class="mut">${A.recruiters.find(item=>item.opportunity_id===x.id)?.access_enabled ? 'Recruiter access enabled' : 'Recruiter access off'}</small>` : ''}</div>
    <span class="pill">${A.a.filter(y=>y.opportunity_id===x.id).length} applied</span><button class="btn sm" type="button" onclick="adminView('exports','${x.id}')">Export applicants</button>${x.application_question ? `<button class="btn sm" type="button" onclick="manageRecruiter('${x.id}')">Recruiter access</button>` : ''}<button class="btn sm dk" onclick="del('opportunities','${x.id}','opps')">Delete</button></div>`).join('')||'<p class="mut">None yet.</p>'}</div>`;
  }
  if(t==='batches'){
@@ -634,7 +716,7 @@ async function adminView(t='ov',opportunityId=''){
   if(!A.b.find(x=>x.id===window.EB))window.EB=A.b[0]?.id;
   const en=A.e.filter(x=>x.batch_id===EB),ids=new Set(en.map(x=>x.user_id));
   B.innerHTML=!A.b.length?'<div class=sec><p class=mut>Add a course first.</p></div>':`<div class=sec><h3>Choose batch</h3><select onchange="EB=this.value;adminView('enr')">${A.b.map(x=>`<option value="${x.id}" ${x.id===EB?'selected':''}>${esc(x.course_name)}</option>`).join('')}</select>
-  <div style="display:flex;gap:8px"><select id=es>${A.p.filter(x=>!ids.has(x.id)&&(x.status||'active')==='active').map(x=>`<option value="${x.id}">${esc(x.name)} — ${esc(x.email)}</option>`).join('')}</select><button class="btn" style="white-space:nowrap" onclick="enroll()">Enroll student</button></div></div>
+  <div style="display:flex;gap:8px"><select id=es>${A.p.filter(x=>!ids.has(x.id)&&(x.status||'active')==='active').map(x=>`<option value="${x.id}">${esc(x.name)} – ${esc(x.email)}</option>`).join('')}</select><button class="btn" style="white-space:nowrap" onclick="enroll()">Enroll student</button></div></div>
   <div class=sec style="overflow:auto"><h3>Enrolled students (${en.length})</h3><table><tr><th>Student</th><th>College</th><th>Progress %</th><th>Certificate</th><th></th></tr>${en.map(x=>{const s=U(x.user_id),c=A.ce.find(y=>y.user_id===x.user_id&&y.batch_id===EB);return `<tr><td><b>${esc(s.name)}</b><br><small class=mut>${esc(s.email)}</small></td><td>${esc(s.college)}</td><td><input type=number min=0 max=100 value="${x.progress||0}" style="width:80px" onchange="setProg('${x.id}',this.value)"></td><td>${c?`<button class="btn sm" onclick="classroom.open('${EB}')">${c.pdf_path?'Manage PDF':'Attach PDF'}</button>`:`<button class="btn sm" onclick="classroom.open('${EB}')">Review &amp; issue PDF</button>`}</td><td><a class=lnk onclick="unenroll('${x.id}')">Remove</a></td></tr>`}).join('')||'<tr><td colspan=5 class=mut>No students enrolled yet.</td></tr>'}</table></div>`}
  if(t==='ups'){
   B.innerHTML=`<div class=sec><h3>Post an update</h3><input id=ut placeholder="e.g. New batch: Digital Marketing starts 1 Nov!"><button class=btn onclick="addUp()">Post to all students</button></div><div class=sec>${A.u.map(x=>`<div class=row><div class=g>${esc(x.text)}<br><small class=mut>${new Date(x.created_at).toLocaleDateString()}</small></div><button class="btn sm dk" onclick="del('updates','${x.id}','ups')">Delete</button></div>`).join('')||'<p class=mut>None yet.</p>'}</div>`}
@@ -777,3 +859,4 @@ async function addBatch(){
 async function addUp(){done(await sb.from('updates').insert({text:v('ut')}),'ups')}
 async function del(t,id,tab){if(confirm('Delete this?'))done(await sb.from(t).delete().eq('id',id),tab)}
 </script><script src="ats-checker.js"></script><script src="classroom.js"></script><script src="batch-registration.js"></script><script src="recruiter-portal.js"></script><script>boot();</script></body></html>
+
