@@ -50,7 +50,7 @@ function displayStudentPage(key,focus=true){
  document.title=`${STUDENT_PAGES[key].title} | SkillZea India`;
  const search=$('.student-search');search.hidden=!['upcoming','internships'].includes(key);search.querySelector('input').value='';
  if(!search.hidden)find('');
- if(focus){window.scrollTo(0,0);title.focus({preventScroll:true});}
+ if(focus){window.scrollTo(0,0);title.focus({preventScroll:true});if(['applications','internships'].includes(key))refreshStudentApplications();}
 }
 function navigateStudent(key){if(!Object.hasOwn(STUDENT_PAGES,key))return;if(location.pathname!==studentUrl(key))history.pushState(null,'',studentUrl(key));displayStudentPage(key);}
 document.addEventListener('click',event=>{
@@ -58,3 +58,30 @@ document.addEventListener('click',event=>{
  event.preventDefault();navigateStudent(link.dataset.studentRoute);
 });
 window.addEventListener('popstate',()=>{if(me&&$('.student-main')&&isStudentPath(location.pathname))displayStudentPage(studentPage());else if(!me&&isStudentPath(location.pathname))authView('login');else if(me&&$('.student-main')){history.replaceState(null,'',studentUrl('dashboard'));displayStudentPage('dashboard');}});
+
+function studentApplicationsMarkup(){
+ return D.apps.map(row=>`<div class="row student-application">
+ <div class="g"><b>${esc(row.opportunities?.title||'Opportunity')}</b><br>
+ <small class="mut">${esc(row.opportunities?.company)} · CV: ${esc(row.cvs?.name||'Not available')}</small>
+ <div class="application-times"><small>Applied: ${esc(applicationDate(row.created_at))}</small>${row.status_updated_at?`<small>Last updated: ${esc(applicationDate(row.status_updated_at))}</small>`:''}</div></div>
+ <div>${applicationBadge(row)}</div></div>`).join('')||'<p class="mut">You have not applied yet.</p>';
+}
+let studentApplicationRefresh=false;
+async function refreshStudentApplications(manual=false){
+ if(!me||!$('#student-application-list')||studentApplicationRefresh)return;
+ const userId=me.id;
+ studentApplicationRefresh=true;
+ try {
+  const {data,error}=await allNewest(()=>sb.from('applications').select('*,opportunities(title,company),cvs(name)').eq('user_id',userId));
+  if(error)throw error;
+  if(me?.id!==userId||!$('#student-application-list'))return;
+  D.apps=data;
+  $('#student-application-list').innerHTML=studentApplicationsMarkup();
+  if($('#ol'))$('#ol').innerHTML=oppList($('.student-search input')?.value||'');
+  if(manual)toast('Application statuses refreshed');
+ }catch{if(manual)toast('Unable to refresh application status. Please try again.');}
+ finally{studentApplicationRefresh=false;}
+}
+setInterval(()=>{
+ if(document.visibilityState==='visible' && me && isStudentPath(location.pathname) && ['applications','internships'].includes(studentPage()))refreshStudentApplications();
+},30000);
