@@ -2,28 +2,28 @@
 <meta name="google-site-verification" content="ODmncudb2mOW_S-nLWGsj3MEv7TvUvWrhEwQA-_evJc" />
 <title>Peer Learning for College Students in India | SkillZea</title>
 <meta name="description" content="Learn with peers and mentors, explore courses and internships for college students in India, and check your CV. Start with a project you can share today.">
-<link rel="canonical" href="https://skillzeaindia.netlify.app/">
+<link rel="canonical" href="https://skillzea.in/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#5edcda">
 <meta property="og:title" content="Peer Learning for College Students in India | SkillZea">
 <meta property="og:description" content="Learn with peers and mentors, explore courses and internships for college students in India, and check your CV. Start with a project you can share today.">
-<meta property="og:url" content="https://skillzeaindia.netlify.app/">
+<meta property="og:url" content="https://skillzea.in/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SkillZea India">
-<meta property="og:image" content="https://skillzeaindia.netlify.app/og-image.png">
+<meta property="og:image" content="https://skillzea.in/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="SkillZea India: Learn with peers. Find your first internship.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Peer Learning for College Students in India | SkillZea">
 <meta name="twitter:description" content="Learn with peers and mentors, explore courses and internships for college students in India, and check your CV. Start with a project you can share today.">
-<meta name="twitter:image" content="https://skillzeaindia.netlify.app/og-image.png">
+<meta name="twitter:image" content="https://skillzea.in/og-image.png">
 <meta name="twitter:image:alt" content="SkillZea India: Learn with peers. Find your first internship.">
 <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "Organization",
   "name": "SkillZea India",
-  "url": "https://skillzeaindia.netlify.app/"
+  "url": "https://skillzea.in/"
 }</script>
 <script type="application/ld+json">{
   "@context": "https://schema.org",
@@ -207,7 +207,7 @@ input:focus,select:focus,textarea:focus{border-color:#58c9c4;box-shadow:0 0 0 3p
 #classroom button,#classroom .btn{margin:3px}
 #classroom [hidden]{display:none}
 #classroom .classroom-error{color:#99252a}
-</style><link rel="stylesheet" href="/public.css"><link rel="stylesheet" href="/guides.css"></head><body>
+</style><link rel="stylesheet" href="/public.css"><link rel="stylesheet" href="/guides.css"><link rel="stylesheet" href="/dashboard.css"></head><body>
 <div class="front" id="public-home">
   <a class="front-skip" href="#front-main">Skip to content</a>
   <header class="front-header">
@@ -285,6 +285,7 @@ input:focus,select:focus,textarea:focus{border-color:#58c9c4;box-shadow:0 0 0 3p
             <a class="text-button" href="#internships-info">Explore internships on SkillZea <span aria-hidden="true">→</span></a>
           </article>
           <div class="front-social-links" role="group" aria-label="Follow SkillZea">
+            <a href="https://www.linkedin.com/posts/satyamkv1903_avoid-lala-companies-while-answering-a-share-7538681200496914432-ENRX/" target="_blank" rel="noopener noreferrer"><span class="front-card-icon" data-front-icon="file" aria-hidden="true"></span><span><strong>Evaluating companies when applying for roles</strong><small>Career insights · LinkedIn post</small></span><span aria-hidden="true">↗</span></a>
             <a data-social="ig" target="_blank" rel="noopener noreferrer"><span class="front-card-icon" data-front-icon="instagram" aria-hidden="true"></span><span><strong>Instagram</strong><small>@skillzea_official</small></span><span aria-hidden="true">↗</span></a>
             <a data-social="li" target="_blank" rel="noopener noreferrer"><span class="front-card-icon" data-front-icon="linkedin" aria-hidden="true"></span><span><strong>LinkedIn</strong><small>SkillZea India</small></span><span aria-hidden="true">↗</span></a>
             <a data-social="wa" target="_blank" rel="noopener noreferrer"><span class="front-card-icon" data-front-icon="msg" aria-hidden="true"></span><span><strong>WhatsApp</strong><small>Join the community</small></span><span aria-hidden="true">↗</span></a>
@@ -351,18 +352,18 @@ function authView(m='login'){
 }
 async function login(){const{error}=await sb.auth.signInWithPassword({email:v('e'),password:$('#p').value});error?toast(error.message):boot()}
 async function signup(){
- const{data,error}=await sb.auth.signUp({email:v('e'),password:$('#p').value,options:{data:{name:v('n'),college:v('c'),course:v('co'),phone:v('ph')}}});
+ const{data,error}=await sb.auth.signUp({email:v('e'),password:$('#p').value,options:{emailRedirectTo:'https://skillzea.in/',data:{name:v('n'),college:v('c'),course:v('co'),phone:v('ph')}}});
  if(error)return toast(error.message);data.session?boot():(toast('Check your email to confirm, then log in'),authView('login'))}
-async function sendOtp(){resetEmail=v('e');const{error}=await sb.auth.resetPasswordForEmail(resetEmail);error?toast(error.message):(toast('Code sent'),authView('reset'))}
+async function sendOtp(){resetEmail=v('e');const{error}=await sb.auth.resetPasswordForEmail(resetEmail,{redirectTo:'https://skillzea.in/'});error?toast(error.message):(toast('Code sent'),authView('reset'))}
 async function doReset(){
  let r=await sb.auth.verifyOtp({email:resetEmail,token:v('o'),type:'recovery'});if(r.error)return toast(r.error.message);
  r=await sb.auth.updateUser({password:$('#p').value});r.error?toast(r.error.message):(toast('Password updated'),boot())}
 function publicView(){
+ document.title='Peer Learning for College Students in India | SkillZea';
  const url = new URL(location.href);
- if (url.searchParams.has('portal')) {
-  url.searchParams.delete('portal');
-  history.replaceState(null,'',url);
- }
+ url.searchParams.delete('portal');
+ if(isStudentPath(url.pathname)){url.pathname='/';url.hash='';}
+ history.replaceState(null,'',url);
  $('#app').hidden=true;$('#auth').hidden=true;$('#public-home').hidden=false;
  window.scrollTo(0,0);
  $('#front-main').focus({preventScroll:true});
@@ -370,7 +371,7 @@ function publicView(){
 const logout=async()=>{
  const{error}=await sb.auth.signOut();
  if(error)return toast(error.message);
- me=null;D={};A={};ATS_JD='';$('#app').replaceChildren();publicView();
+ me=null;D={};A={};ATS_JD='';$('#app').classList.remove('student-workspace');$('#app').replaceChildren();publicView();
 };
 
 async function boot(){
@@ -378,20 +379,20 @@ async function boot(){
  if(new URLSearchParams(location.search).get('portal')==='company'){
   return session ? recruiterView() : companyLoginView();
  }
- if(!session)return;
+ if(!session){if(isStudentPath(location.pathname))authView('login');return;}
  const{data:profile,error}=await sb.from('profiles').select('*').eq('id',session.user.id).single();
  if(error||!profile)return toast('Could not open your profile. Please try signing in again.');
  me=profile;
  if(me.status&&me.status!=='active'){
   await sb.auth.signOut();me=null;publicView();
-  return toast(profile.status==='banned'?'This account has been permanently banned.':'Your account is blocked. Please contact SkillZea.');
+  return toast('Your account is restricted. Please contact SkillZea for assistance.');
  }
  $('#public-home').hidden=true;$('#auth').hidden=true;$('#app').hidden=false;
- if(me.role==='admin') return adminView();
+ if(me.role==='admin'){if(isStudentPath(location.pathname))history.replaceState(null,'','/');return adminView();}
  const {data:teaching,error:teachingError}=await sb.from('batches')
   .select('id,course_name,start_date,duration').eq('classroom_mentor',me.id).order('start_date',{ascending:true});
  if(teachingError) toast('Could not load your teaching assignments.');
- if(teaching?.length || me.role==='mentor') return mentorView(teaching||[]);
+ if((teaching?.length || me.role==='mentor')&&!isStudentPath(location.pathname)) return mentorView(teaching||[]);
  return studentView();
 }
 const pub=async f=>{if(!f)return null;const p=Date.now()+'_'+f.name.replace(/[^\w.-]+/g,'_');const{error}=await sb.storage.from('public').upload(p,f);if(error){toast(error.message);return null}return sb.storage.from('public').getPublicUrl(p).data.publicUrl};
@@ -406,25 +407,26 @@ const art=(c='#4ee6e0',w=200)=>`<svg viewBox="0 0 200 150" width="${w}" xmlns="h
 const hd=(i,t)=>`<h3><span class=ht><i class=hi>${ic(i)}</i>${t}</span></h3>`;
 async function studentView(){
  $('#app').style.display='';
+ F='All';
  const q=(t,o)=>sb.from(t).select(o||'*').order('created_at',{ascending:false});
  const[a,b,c,d,e,f,g]=await Promise.all([q('opportunities'),q('batches'),q('updates').limit(3),q('cvs'),q('applications','*,opportunities(title,company),cvs(name)').eq('user_id',me.id),q('enrollments','*,batches(*)'),q('certificates','*,batches(course_name)')]);
  D={opps:a.data||[],batches:b.data||[],ups:c.data||[],cvs:(d.data||[]).filter(x=>x.user_id===me.id),apps:e.data||[],enr:(f.data||[]).filter(x=>x.user_id===me.id),certs:(g.data||[]).filter(x=>x.user_id===me.id)};
- const nm=esc((me.name||'Student').split(' ')[0]),stat=(h,i,n,l)=>`<a class=stat2 href="${h}"><i class=ib>${ic(i)}</i><b>${n}</b><span class=lbl>${l}<i class=ca>${ic('arrow')}</i></span></a>`;
+ const nm=esc((me.name||'Student').split(' ')[0]),stat=(h,i,n,l)=>`<a class=stat2 href="${h}" data-student-route="${studentPage(h)}"><i class=ib>${ic(i)}</i><b>${n}</b><span class=lbl>${l}<i class=ca>${ic('arrow')}</i></span></a>`;
  $('#app').innerHTML=`<aside>${LOGO}<div style="height:14px"></div>
- ${D.batches.some(batch=>batch.classroom_mentor===me.id)||me.role==='mentor'?'<button class="btn" onclick="boot()">Mentor dashboard</button>':''}
- <a class=on href="#top">${ic('home')}Dashboard</a><a href="#mine">${ic('book')}My Batches</a><a href="#certs">${ic('award')}Certificates</a><a href="#opps">${ic('briefcase')}Internships</a><a href="#cvs">${ic('file')}My CVs & ATS</a><a href="#about">${ic('msg')}Contact Us</a>
- <div class=tag>Better<br>Skills<br>Bigger<br>Dreams</div><div class=sart>${art('#4ee6e0',175)}</div></aside>
- <main id=top><div class=top><div class=sr>${ic('search')}<input placeholder="Search courses, batches, internships..." oninput="find(this.value)"></div>
- <div class=bell>${ic('bell')}${D.ups.length?`<i>${D.ups.length}</i>`:''}</div>
- <div class=who onclick="$('#pm').hidden=!$('#pm').hidden"><div class=av>${ini(me.name)}</div>${nm}${ic('down')}<div id=pm class=pm hidden><a onclick=logout()>${ic('out')}Log out</a></div></div></div>
+ ${D.batches.some(batch=>batch.classroom_mentor===me.id)||me.role==='mentor'?'<button class="btn" onclick="openMentorDashboard()">Mentor dashboard</button>':''}
+ ${Object.entries(STUDENT_PAGES).map(([key,page])=>`<a href="${studentUrl(key)}" data-student-route="${key}">${ic(page.icon)}${page.title}</a>`).join('')}
+ <div class="student-nav-bottom"><button class="student-logout" type="button" onclick="logout()">${ic('out')} Log out</button></div></aside>
+ <main id=top class="student-main"><header class="student-top"><div class="student-top-title"><span class="student-eyebrow">SkillZea student portal</span><h1 id="student-title" tabindex="-1">Dashboard</h1></div>
+ <div class="student-top-user"><div class=av>${ini(me.name)}</div><span>${nm}</span><button type="button" class="btn dk sm" onclick="logout()">${ic('out')} Log out</button></div></header>
+ <div class="student-search" hidden><div class=sr>${ic('search')}<input aria-label="Search this page" placeholder="Search courses or internships..." oninput="find(this.value)"></div></div>
  ${D.ups.length?`<div class=news><b>New</b>${D.ups.map(u=>`<span>${esc(u.text)}</span>`).join(' • ')}</div>`:''}
- <div class=grid><div>
+ <div class="student-content grid"><div>
   <div class=hero><div><h1>Hey ${nm},<br>Keep going!</h1><p>Every course, every step, brings you closer to your bigger dreams.</p></div><div class=hart><span class=hw>Learn<br>Grow<br>Achieve</span>${art('#4ee6e0',230)}</div></div>
   <div class=sec id=mine>${hd('book','My Enrolled Batches')}<div class=cards>${D.enr.map(enrCard).join('')||'<p class=mut>You are not enrolled in a batch yet. Check upcoming batches below.</p>'}</div></div>
   <div class=sec id=batches>${hd('rocket','Upcoming Batches')}<div class=cards id=bl>${D.batches.map(batch=>batchCard(batch)).join('')||'<p class=mut>No batch announced yet. Check back soon!</p>'}</div></div>
   <div class=sec id=opps>${hd('briefcase','Internships & Opportunities')}<div class=tabs>${['All','Paid','Stipend','Unpaid'].map(x=>`<button class="${x==='All'?'on':''}" onclick="setF('${x}',this)">${x}</button>`).join('')}</div><div id=ol>${oppList()}</div></div>
  </div><div>
-  <div class=stats style="grid-template-columns:repeat(3,1fr);margin-bottom:18px">${stat('#mine','book',D.enr.length,'Enrolled Batches')}${stat('#certs','award',D.certs.length,'Certificates Earned')}${stat('#apps','briefcase',D.apps.length,'Applied Internships')}</div>
+  <div class=stats style="grid-template-columns:repeat(3,1fr);margin-bottom:18px">${stat(studentUrl('batches'),'book',D.enr.length,'Enrolled Batches')}${stat(studentUrl('certificates'),'award',D.certs.length,'Certificates Earned')}${stat(studentUrl('applications'),'briefcase',D.apps.length,'Applied Internships')}</div>
   <div class=sec id=certs>${hd('award','My Certificates')}<div class=cgrid>${D.certs.map(c=>`<div class=cert><div class=top><div class=ci>${ic('award')}</div><div><b>${esc(c.title)}</b><br><small class=mut>Issued on ${new Date(c.issued_on).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</small></div></div><button class="btn dk sm" onclick="classroom.certificate('${c.id}')" ${c.pdf_path?'':'disabled'}>${c.pdf_path?'Download PDF':'PDF pending'}</button></div>`).join('')||'<p class=mut style="grid-column:1/-1">Certificates approved and issued by SkillZea will appear here.</p>'}</div></div>
   <div class=promo><div class=pt><div class=hand>Turn<br>Your Learning<br>Into<br><span class=hl>Opportunities</span></div>${art('#7db7f2',160)}</div><div class=pf><div>${ic('rocket')}<span>Learn<br>From Experts</span></div><div>${ic('briefcase')}<span>Get Industry<br>Ready</span></div><div>${ic('chart')}<span>Build Your<br>Future</span></div></div></div>
   <div class=sec id=cvs>${hd('file','CV Studio & ATS-style Review')}
@@ -442,6 +444,7 @@ async function studentView(){
  <div class=sec id=about><h3>About, Contact & Community</h3><div class=foot>
   <a href="mailto:skillzeaindia@zohomail.com">${ic('mail')}Contact us</a><a href="#about" onclick="toast('SkillZea: Evolve. Learn. Conquer.')">${ic('info')}About us</a>
   <a target=_blank rel=noopener href="${LINKS.li}">${ic('linkedin')}Our LinkedIn page</a><a target=_blank rel=noopener href="${LINKS.ig}">${ic('instagram')}Instagram page</a><a target=_blank rel=noopener href="${LINKS.wa}">${ic('msg')}WhatsApp community</a></div></div></main>`;
+ setupStudentPages();
 }
 const enrCard=e=>{const b=e.batches||{},p=e.progress||0;return `<div class=bcard><div class=ban2><span>${esc(b.course_name)}</span>${ic('chart')}</div><b>${esc(b.course_name)}</b><br><small class=mut>Batch ${new Date(b.start_date||e.created_at).getFullYear()}</small><div class=pr><div class=bar><i style="width:${p}%"></i></div><small>${p}%</small></div><button class="btn sm" onclick="classroom.open('${b.id}')">Open classroom</button> ${b.learn_link?`<button class="btn sm" onclick="openLearningLink('${b.id}')">Continue Learning ${ic('arrow')}</button>`:''}</div>`};
 function openLearningLink(id){
@@ -487,7 +490,7 @@ function openSavedCv(id){const file=D.cvs.find(c=>c.id===id);if(file)openCv(file
 
 let F='All';
 const oppList=(t='')=>{t=t.toLowerCase();const ap=alreadyApplied;return D.opps.filter(o=>(F==='All'||o.pay_type===F)&&((o.title||'')+' '+(o.company||'')).toLowerCase().includes(t)).sort((a,b)=>ap(a)-ap(b)).map(oppRow).join('')||'<p class=mut>No opportunities found.</p>'};
-function setF(x,b){F=x;b.parentNode.querySelectorAll('button').forEach(y=>y.classList.remove('on'));b.classList.add('on');$('#ol').innerHTML=oppList()}
+function setF(x,b){F=x;b.parentNode.querySelectorAll('button').forEach(y=>y.classList.remove('on'));b.classList.add('on');$('#ol').innerHTML=oppList($('.student-search input')?.value||'')}
 function find(t){t=t.toLowerCase();$('#ol').innerHTML=oppList(t);$('#bl').innerHTML=D.batches.filter(b=>((b.course_name||'')+' '+(b.mentor_name||'')).toLowerCase().includes(t)).map(batch=>batchCard(batch)).join('')}
 async function upCv(){
  const f=$('#cvf').files[0];if(!f)return toast('Choose a PDF file first');
@@ -513,7 +516,7 @@ function applyOpen(id){
     : '<p class="mut">SkillZea saves a record of your application. Complete the company’s form in the new tab.</p>'}
    <button class="btn" type="submit">${question ? 'Submit application' : 'Continue to company form'}</button>
    <p class="form-feedback" role="status"></p>
-  </form>` : `<p>Upload a PDF CV to your profile before applying.</p><a class="btn" href="#cvs" onclick="this.closest('dialog').close()">Go to My CVs</a>`}`);
+  </form>` : `<p>Upload a PDF CV to your profile before applying.</p><a class="btn" href="/dashboard/cvs/" data-student-route="cvs" onclick="this.closest('dialog').close()">Go to My CVs</a>`}`);
  const form = dialog.querySelector('form.registration-form');
  if (!form) return;
  form.addEventListener('submit', async event=>{
@@ -552,7 +555,7 @@ function applyOpen(id){
    toast(question ? 'Application submitted. Find it under My Applications.' : 'Complete your application in the company form.');
    await studentView();
    dialog.close();
-   $('#apps')?.scrollIntoView({block:'start'});
+   navigateStudent('applications');
   } finally { button.disabled = false; }
  });
 }
@@ -638,6 +641,7 @@ const st=(n,l)=>`<div class=stat><span>${l}</span><b>${n}</b></div>`;
 const U=id=>A.p.find(x=>x.id===id)||{};
 const cvLink=c=>c?`<button class="text-button" type="button" data-cv-path="${esc(c.path)}" onclick="openCv(this.dataset.cvPath)">${esc(c.name)}</button>`:'<span class=mut>deleted</span>';
 async function adminView(t='ov',opportunityId=''){
+ $('#app').classList.remove('student-workspace');
  $('#app').style.display='';
  const q=(x,o)=>sb.from(x).select(o||'*').order('created_at',{ascending:false});
  const[p,c,a,o,b,u,en,ce]=await Promise.all([sb.from('profiles').select('*').neq('role','admin').order('name'),q('cvs'),q('applications','*,opportunities(title,company),cvs(name,path)'),q('opportunities'),q('batches'),q('updates'),q('enrollments'),q('certificates')]);
@@ -721,14 +725,16 @@ async function adminView(t='ov',opportunityId=''){
  if(t==='ups'){
   B.innerHTML=`<div class=sec><h3>Post an update</h3><input id=ut placeholder="e.g. New batch: Digital Marketing starts 1 Nov!"><button class=btn onclick="addUp()">Post to all students</button></div><div class=sec>${A.u.map(x=>`<div class=row><div class=g>${esc(x.text)}<br><small class=mut>${new Date(x.created_at).toLocaleDateString()}</small></div><button class="btn sm dk" onclick="del('updates','${x.id}','ups')">Delete</button></div>`).join('')||'<p class=mut>None yet.</p>'}</div>`}
 }
-const statusCell=s=>{const st=s.status||'active';return `<span class=pill>${st}</span><br>`+(st==='banned'?'':`${st==='blocked'?`<a class=lnk onclick="setStatus('${s.id}','active')">Unblock</a> `:`<a class=lnk onclick="setStatus('${s.id}','blocked')">Block</a> `}<a class=lnk style="color:#d33" onclick="setStatus('${s.id}','banned')">Ban</a>`)};
-async function setStatus(id,st){const s=U(id),word=st==='banned'?'BAN':'BLOCK';
- if(st==='active'){if(!confirm('Unblock '+s.name+'?'))return}
- else{
-  if(!confirm((st==='banned'?'PERMANENTLY BAN ':'BLOCK ')+s.name+'?'))return;
-  if(!confirm('Second check: '+s.email+(st==='banned'?'\nThis is PERMANENT and cannot be undone.':'\nThey will be logged out and unable to use SkillZea.')))return;
-  if(prompt('Final check: type '+word+' to confirm')!==word)return toast('Cancelled - nothing changed')}
- const{error}=await sb.from('profiles').update({status:st}).eq('id',id);error?toast(error.message):(toast('Done'),adminView('users'))}
+const statusCell=s=>{const st=s.status||'active';return `<span class=pill>${esc(st)}</span><br>${st==='active'?`<button class="text-button" type="button" onclick="setStatus('${s.id}','blocked')">Block</button>`:`<button class="text-button" type="button" onclick="setStatus('${s.id}','active')">${st==='banned'?'Restore access':'Unblock'}</button>`}`};
+async function setStatus(id,st){
+ if(!['active','blocked'].includes(st))return toast('Choose Block or Restore access.');
+ const s=U(id);if(!s.id)return;
+ if(!confirm((st==='active'?'Restore access for ':'Block ')+s.name+' ('+s.email+')?'))return;
+ if(st==='blocked'&&prompt('Type BLOCK to confirm. You can unblock this account later.')!=='BLOCK')return toast('Cancelled - nothing changed');
+ const{data,error}=await sb.from('profiles').update({status:st}).eq('id',id).select('id,status').single();
+ if(error||data?.status!==st)return toast(error?.message||'Status was not updated.');
+ toast(st==='active'?'Access restored':'Account blocked');adminView('users');
+}
 function userRows(q){q=(q||'').toLowerCase();
  $('#ur').innerHTML=A.p.filter(s=>[s.name,s.college,s.course,s.phone,s.email].join(' ').toLowerCase().includes(q)).map(s=>`<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.college)}<br><small class=mut>${esc(s.course)}</small></td><td>${esc(s.phone)}<br><small class=mut>${esc(s.email)}</small></td><td>${A.c.filter(x=>x.user_id===s.id).map(x=>`${cvLink(x)}${x.ats_score!=null?` <span class=pill>${x.ats_score}</span>`:''}`).join('<br>')||'<span class=mut>none</span>'}</td><td>${A.a.filter(x=>x.user_id===s.id).map(x=>esc(x.opportunities?.title)).join('<br>')||'<span class=mut>none</span>'}</td><td>${statusCell(s)}</td></tr>`).join('')||'<tr><td colspan=6 class=mut>No students found.</td></tr>'}
 function downloadCsv(filename, rows){
@@ -858,5 +864,5 @@ async function addBatch(){
 }
 async function addUp(){done(await sb.from('updates').insert({text:v('ut')}),'ups')}
 async function del(t,id,tab){if(confirm('Delete this?'))done(await sb.from(t).delete().eq('id',id),tab)}
-</script><script src="ats-checker.js"></script><script src="classroom.js"></script><script src="batch-registration.js"></script><script src="recruiter-portal.js"></script><script>boot();</script></body></html>
+</script><script src="/ats-checker.js"></script><script src="/classroom.js"></script><script src="/batch-registration.js"></script><script src="/recruiter-portal.js"></script><script src="/student-dashboard.js"></script><script>boot();</script></body></html>
 

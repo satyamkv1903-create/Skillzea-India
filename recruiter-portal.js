@@ -33,7 +33,7 @@ function companyLoginView(){
   button.disabled = true;
   status.textContent = 'Sending your code…';
   try {
-   const redirect = new URL('/',location.origin);
+   const redirect = new URL('https://skillzea.in/');
    redirect.searchParams.set('portal','company');
    const {error} = await sb.auth.signInWithOtp({email,options:{emailRedirectTo:redirect.href}});
    if (error) {
@@ -67,6 +67,7 @@ async function recruiterView(){
  $('#public-home').hidden = true;
  $('#auth').hidden = true;
  const app = $('#app');
+ app.classList.remove('student-workspace');
  app.hidden = false;
  app.innerHTML = `<aside class="workspace-nav">${LOGO}
   <button type="button" onclick="logout()">${ic('out')}Log out</button></aside>

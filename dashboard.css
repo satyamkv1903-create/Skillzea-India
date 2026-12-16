@@ -1,0 +1,33 @@
+/* Shared SkillZea visual language across public and authenticated surfaces. */
+.student-workspace{background:radial-gradient(ellipse at 85% 0,#dff8f4 0,transparent 48%),#f6fbfa;min-height:100dvh}
+.student-workspace aside{height:100dvh;overflow-y:auto;z-index:9}
+.student-nav-bottom{margin-top:auto;padding-top:16px;border-top:1px solid var(--bd)}
+.student-logout{display:flex;align-items:center;gap:12px;border:1px solid var(--bd);background:white;color:var(--ink);border-radius:12px;padding:12px;width:100%;cursor:pointer;font-weight:600}
+.student-main{width:100%;max-width:1440px;margin-inline:auto;padding:clamp(20px,3.6vw,48px)}
+.student-top{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:28px}
+.student-eyebrow{color:#08736d;font-weight:600;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.student-top h1{font-size:clamp(31px,4vw,48px);line-height:1.1;letter-spacing:-.045em;margin:6px 0 0}
+.student-top-user{display:flex;align-items:center;gap:10px;font-weight:600}
+.student-top-user .btn{display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+.student-search{margin:0 0 18px;max-width:580px}
+.student-workspace .hero{color:white;background:linear-gradient(120deg,#0d2a2f,#165b60);min-height:230px;padding:clamp(24px,4vw,48px);border-radius:26px;box-shadow:0 23px 75px #0e48461c}
+.student-workspace .hero h1{font-size:clamp(32px,4vw,54px);letter-spacing:-.055em;line-height:1.05}
+.student-workspace .hero p{color:#d5f5f1}.student-workspace .hero .hw{color:#9df5ef}
+.student-workspace .stats{margin-top:22px;gap:16px}
+.student-shortcuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:24px}
+.student-shortcut{display:flex;align-items:center;gap:12px;min-height:88px;padding:18px;background:white;border:1px solid var(--bd);border-radius:18px;color:var(--ink);text-decoration:none;transition:transform .2s,box-shadow .2s}
+.student-shortcut>.ic:last-child{margin-left:auto;color:#08736d}
+.student-shortcut:hover{transform:translateY(-3px);box-shadow:0 10px 24px #0d2a2f16}
+.student-workspace .sec{padding:clamp(18px,2.5vw,30px);border-radius:22px}
+.student-workspace .sec h3{font-size:clamp(18px,2vw,23px);letter-spacing:-.02em}
+.student-workspace .cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.student-workspace .cgrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.student-workspace .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.student-workspace .news{border-radius:18px}.student-workspace .stat2{min-width:0;overflow-wrap:anywhere}
+#app:not(.student-workspace) .workspace-heading{background:linear-gradient(120deg,#0d2a2f,#165b60);color:#fff;padding:28px;border-radius:24px;box-shadow:0 15px 40px #0d2a2f15;margin-bottom:20px}
+#app:not(.student-workspace) .workspace-heading p{color:#bcebe8}
+@keyframes skillzea-arrive{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:no-preference){.student-page:not([hidden]),.workspace-heading,.student-top,.front-hero .front-preview,.ac{animation:skillzea-arrive .4s ease-out both}.student-workspace .hero .hart{animation:skillzea-arrive .6s ease-out both}.student-shortcut{animation:skillzea-arrive .36s ease-out both}.student-shortcut:nth-child(2n){animation-delay:.06s}}
+@media(max-width:900px){.student-workspace aside{height:auto!important;overflow-x:auto;overflow-y:hidden}.student-nav-bottom{margin:0;padding:0;border:0;display:flex;flex:none}.student-logout{white-space:nowrap}.student-main{padding:20px 16px}.student-top-user>span{display:none}.student-workspace .stats{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:520px){.student-top{gap:12px}.student-top-user{margin-left:auto}.student-workspace .stats{grid-template-columns:1fr!important}.student-workspace .hero{min-height:185px}.student-shortcuts{grid-template-columns:1fr}.student-workspace .stat2{padding:15px}}
+@media(prefers-reduced-motion:reduce){.student-workspace *,#app .workspace-heading{animation:none!important;transition:none!important}}

@@ -2,6 +2,7 @@ const inr = new Intl.NumberFormat('en-IN', {style:'currency', currency:'INR'});
 const money = amount => inr.format(Number(amount));
 
 function mentorView(batches) {
+ $('#app').classList.remove('student-workspace');
  $('#app').innerHTML = `<aside class="workspace-nav">${LOGO}
   <button type="button" aria-current="page">${ic('book')}My teaching batches</button>
   <button type="button" onclick="studentView()">Student dashboard</button>
