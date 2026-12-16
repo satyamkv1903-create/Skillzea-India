@@ -1,0 +1,4 @@
+# Runs every two hours to handle larger application volumes; the database
+# enforces the admin-selected 2/3 day interval per assigned listing.
+[functions."recruiter-reminders"]
+schedule = "0 */2 * * *"

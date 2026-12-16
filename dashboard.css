@@ -31,3 +31,37 @@
 @media(max-width:900px){.student-workspace aside{height:auto!important;overflow-x:auto;overflow-y:hidden}.student-nav-bottom{margin:0;padding:0;border:0;display:flex;flex:none}.student-logout{white-space:nowrap}.student-main{padding:20px 16px}.student-top-user>span{display:none}.student-workspace .stats{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media(max-width:520px){.student-top{gap:12px}.student-top-user{margin-left:auto}.student-workspace .stats{grid-template-columns:1fr!important}.student-workspace .hero{min-height:185px}.student-shortcuts{grid-template-columns:1fr}.student-workspace .stat2{padding:15px}}
 @media(prefers-reduced-motion:reduce){.student-workspace *,#app .workspace-heading{animation:none!important;transition:none!important}}
+
+/* Accessible application status and company review workflow. */
+.application-badge{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;border-radius:18px;padding:5px 10px;font-size:12px;font-weight:700;line-height:1.3;white-space:normal}
+.application-badge.submitted{background:#e7eef5;border-color:#d1dce7;color:#36516b}
+.application-badge.under_review,.status-action.under_review{background:#fff4c5;border-color:#e2c653;color:#765500}
+.application-badge.shortlisted,.status-action.shortlisted{background:#dcf7e6;border-color:#93d8a9;color:#17653a}
+.application-badge.rejected,.status-action.rejected{background:#ffe5e6;border-color:#e8a0a5;color:#931f2f}
+.application-badge.external{background:#edf1f3;color:#47565d;border-color:#d6dfe3}
+.status-actions{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin-top:9px}
+.status-action{display:inline-flex;align-items:center;gap:6px;border:1px solid;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.status-action[aria-pressed=true]{outline:2px solid currentColor;outline-offset:1px}
+.status-action:disabled{opacity:.55;cursor:not-allowed}
+.recruiter-toolbar{display:flex;align-items:end;gap:14px;flex-wrap:wrap;justify-content:space-between;margin:12px 0}
+.recruiter-toolbar label{flex:1;min-width:min(160px,100%);max-width:400px}
+.recruiter-toolbar h3{margin:0;flex:1}
+.recruiter-toolbar input,.recruiter-toolbar select{margin-bottom:0}
+.review-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:18px 0}
+.review-summary>div{background:#f7fbfa;border:1px solid var(--bd);border-radius:14px;padding:12px;display:flex;align-items:start;flex-direction:column;gap:9px}
+.review-summary strong{font-size:24px;color:var(--ink)}
+.applicant-table{min-width:840px}.applicant-table td{vertical-align:top;overflow-wrap:anywhere;max-width:270px}
+.cv-filename{display:block;overflow-wrap:anywhere;margin:3px 0 8px}
+.recruiter-pagination{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:16px;flex-wrap:wrap}
+.recruiter-pagination button:disabled{opacity:.5;cursor:not-allowed}
+.application-times{display:flex;gap:6px 16px;flex-wrap:wrap;margin-top:9px;color:#466164}
+.student-application{align-items:flex-start;flex-wrap:wrap;gap:10px}
+.applied-indicator{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.anti-ghosting{display:grid;grid-template-columns:1.1fr 1fr;gap:34px;align-items:center;padding:54px 0}
+.anti-ghosting h2{font-size:clamp(25px,3vw,38px);line-height:1.1;margin:10px 0}
+.anti-ghosting p{color:#3b5d62;line-height:1.65;margin:10px 0 14px}
+.anti-ghosting-label{font-weight:700;color:#08736d;letter-spacing:.05em;text-transform:uppercase;font-size:12px}
+.ghosting-status-list{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ghosting-status-list>div{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:15px}
+.ghosting-status-list p{font-size:13px;margin:7px 0 0;line-height:1.4}
+@media(max-width:700px){.anti-ghosting{grid-template-columns:1fr;padding:32px 0;gap:20px}.status-actions{min-width:120px}.student-application>.g{min-width:145px}.applied-indicator{align-items:flex-start}}

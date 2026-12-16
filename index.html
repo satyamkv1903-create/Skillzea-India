@@ -243,6 +243,12 @@ input:focus,select:focus,textarea:focus{border-color:#58c9c4;box-shadow:0 0 0 3p
         </div>
       </div>
     </section>
+    <section class="front-shell anti-ghosting" aria-labelledby="anti-ghosting-title">
+      <div><span class="anti-ghosting-label">Transparent hiring</span><h2 id="anti-ghosting-title">Applications deserve an answer.</h2>
+      <p>SkillZea is working to end candidate ghosting. For internships applied to on SkillZea, students can track each application and its status, while assigned companies can update decisions in one place.</p>
+      <button class="btn" type="button" onclick="authView('signup')">Explore student opportunities</button></div>
+      <div class="ghosting-status-list" aria-label="Application statuses"><div><span class="application-badge submitted">✓ Submitted</span><p>Application received</p></div><div><span class="application-badge under_review">◷ Under review</span><p>Company is reviewing your application</p></div><div><span class="application-badge shortlisted">✓ Shortlisted</span><p>Selected for further consideration</p></div><div><span class="application-badge rejected">× Rejected</span><p>Company has provided a decision</p></div></div>
+    </section>
     <section class="front-shell front-ats" id="public-ats">
       <div>
         <h2>Free ATS CV checker for students</h2>
@@ -396,8 +402,23 @@ async function boot(){
  return studentView();
 }
 const pub=async f=>{if(!f)return null;const p=Date.now()+'_'+f.name.replace(/[^\w.-]+/g,'_');const{error}=await sb.storage.from('public').upload(p,f);if(error){toast(error.message);return null}return sb.storage.from('public').getPublicUrl(p).data.publicUrl};
-const openCv=async path=>{const w=window.open('','_blank');if(!w)return toast('Allow pop-ups to open your CV');const{data,error}=await sb.storage.from('cvs').createSignedUrl(path,300);if(error||!data?.signedUrl){w.close();return toast(error?.message||'Could not open this CV')}w.location=data.signedUrl};
+const openCv=async path=>{const w=window.open('','_blank');if(!w)return toast('Allow pop-ups to open your CV');w.opener=null;const{data,error}=await sb.storage.from('cvs').createSignedUrl(path,120);if(error||!data?.signedUrl){w.close();return toast(error?.message||'Could not open this CV')}w.location=data.signedUrl};
 const ini=s=>esc((s||'?')[0].toUpperCase());
+async function fetchAllRows(queryFactory,key='id'){
+ const rows=[];let cursor=null;
+ for(;;){
+  let query=queryFactory().order(key,{ascending:true}).limit(500);
+  if(cursor!==null)query=query.gt(key,cursor);
+  const {data,error}=await query;
+  if(error)return {data:null,error};
+  if(!data?.length)break;
+  rows.push(...data);
+  cursor=data.at(-1)[key];
+ }
+ return {data:rows,error:null};
+}
+const newestFirst=result=>({...result,data:result.data?.sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')))});
+const allNewest=factory=>fetchAllRows(factory).then(newestFirst);
 
 /* ---------- STUDENT ---------- */
 const IC={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',book:'<path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/>',award:'<circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/>',briefcase:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',msg:'<path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.3A8 8 0 1 1 21 12z"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 0 0 4 0"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',linkedin:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.5M12 17v-4a2.5 2.5 0 0 1 5 0v4M12 10v7"/>',instagram:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5v.5"/>',rocket:'<path d="M5 15c-1 1-1.5 4-1.5 4s3-.5 4-1.5M12 15l-3-3a22 22 0 0 1 2-4 12 12 0 0 1 11-5c0 3-1.5 8-5 11a22 22 0 0 1-4 2z"/><circle cx="16" cy="8" r="1"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0M16 4.5a3.5 3.5 0 0 1 0 7M22 20a7 7 0 0 0-4-6"/>',down:'<path d="M6 9l6 6 6-6"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/>',check:'<path d="M5 12l5 5 9-10"/>',dl:'<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>'};
@@ -409,7 +430,8 @@ async function studentView(){
  $('#app').style.display='';
  F='All';
  const q=(t,o)=>sb.from(t).select(o||'*').order('created_at',{ascending:false});
- const[a,b,c,d,e,f,g]=await Promise.all([q('opportunities'),q('batches'),q('updates').limit(3),q('cvs'),q('applications','*,opportunities(title,company),cvs(name)').eq('user_id',me.id),q('enrollments','*,batches(*)'),q('certificates','*,batches(course_name)')]);
+ const[a,b,c,d,e,f,g]=await Promise.all([allNewest(()=>sb.from('opportunities').select('*')),q('batches'),q('updates').limit(3),allNewest(()=>sb.from('cvs').select('*').eq('user_id',me.id)),allNewest(()=>sb.from('applications').select('*,opportunities(title,company),cvs(name)').eq('user_id',me.id)),q('enrollments','*,batches(*)'),q('certificates','*,batches(course_name)')]);
+ if([a,b,c,d,e,f,g].some(result=>result.error)) toast('Some student dashboard data could not be loaded.');
  D={opps:a.data||[],batches:b.data||[],ups:c.data||[],cvs:(d.data||[]).filter(x=>x.user_id===me.id),apps:e.data||[],enr:(f.data||[]).filter(x=>x.user_id===me.id),certs:(g.data||[]).filter(x=>x.user_id===me.id)};
  const nm=esc((me.name||'Student').split(' ')[0]),stat=(h,i,n,l)=>`<a class=stat2 href="${h}" data-student-route="${studentPage(h)}"><i class=ib>${ic(i)}</i><b>${n}</b><span class=lbl>${l}<i class=ca>${ic('arrow')}</i></span></a>`;
  $('#app').innerHTML=`<aside>${LOGO}<div style="height:14px"></div>
@@ -439,7 +461,7 @@ async function studentView(){
   <p class=ats-help>For reliable text extraction, upload a selectable-text PDF. Scanned image PDFs may not be readable. DOC/DOCX uploads are not supported by this browser-based reviewer.</p>
   <div style="margin-top:10px">${D.cvs.map(cvRow).join('')||'<p class=mut>Upload your first CV to get started.</p>'}</div>
  </div>
-  <div class=sec id=apps>${hd('check','My Applications')}${D.apps.map(x=>`<div class=row><div class=g><b>${esc(x.opportunities?.title)}</b><br><small class=mut>${esc(x.opportunities?.company)} • CV: ${esc(x.cvs?.name||'deleted CV')} • ${new Date(x.created_at).toLocaleDateString()}</small></div></div>`).join('')||'<p class=mut>You haven\'t applied yet.</p>'}</div>
+  <div class=sec id=apps>${hd('check','My Applications')}<div class="recruiter-toolbar"><p class="mut">Track your SkillZea applications and company decisions.</p><button class="btn sm dk" type="button" onclick="refreshStudentApplications(true)">Refresh status</button></div><div id="student-application-list">${studentApplicationsMarkup()}</div></div>
  </div></div>
  <div class=sec id=about><h3>About, Contact & Community</h3><div class=foot>
   <a href="mailto:skillzeaindia@zohomail.com">${ic('mail')}Contact us</a><a href="#about" onclick="toast('SkillZea: Evolve. Learn. Conquer.')">${ic('info')}About us</a>
@@ -479,7 +501,7 @@ const batchCard = (batch, actions) => {
   <div class="action-row">${actions ?? register}</div></article>`;
 };
 const alreadyApplied = opportunity => D.apps.some(app => app.opportunity_id===opportunity.id && (!opportunity.application_question || app.application_answer != null));
-const oppRow=o=>{const ap=alreadyApplied(o);return `<div class=row><div class=lg>${o.logo_url?`<img width="44" height="44" loading="lazy" class=lg alt="" src="${esc(o.logo_url)}">`:ini(o.company)}</div><div class=g><b>${esc(o.title)}</b>${(Date.now()-new Date(o.created_at))<6048e5?' <span class=pill style="background:#5eeae4">New</span>':''}<br><small class=mut>${esc(o.company)} • ${esc(o.location)}</small></div><span class=dur>${ic('cal')}${esc(o.duration)}</span><span class=pill>${esc(o.pay_type)}</span>${ap?`<button class="btn sm dk" disabled>Applied</button>`:!o.application_question&&!webUrl(o.apply_link)?'<span class="mut">Applications unavailable</span>':`<button class="btn sm" onclick="applyOpen('${o.id}')">Apply Now ${ic('arrow')}</button>`}</div>`};
+const oppRow=o=>{const app=D.apps.find(a=>a.opportunity_id===o.id&&(!o.application_question||a.application_answer!=null));const ap=!!app;return `<div class=row><div class=lg>${o.logo_url?`<img width="44" height="44" loading="lazy" class=lg alt="" src="${esc(o.logo_url)}">`:ini(o.company)}</div><div class=g><b>${esc(o.title)}</b>${(Date.now()-new Date(o.created_at))<6048e5?' <span class=pill style="background:#5eeae4">New</span>':''}<br><small class=mut>${esc(o.company)} • ${esc(o.location)}</small></div><span class=dur>${ic('cal')}${esc(o.duration)}</span><span class=pill>${esc(o.pay_type)}</span>${ap?`<div class="applied-indicator">${applicationBadge(app)}<a class="text-button" href="/dashboard/applications/" data-student-route="applications">View application</a></div>`:!o.application_question&&!webUrl(o.apply_link)?'<span class="mut">Applications unavailable</span>':`<button class="btn sm" onclick="applyOpen('${o.id}')">Apply Now ${ic('arrow')}</button>`}</div>`};
 const cvRow=c=>`<div class=row data-cv-result="${c.id}"><div class=g>
  <button class="btn sm" type=button onclick="openSavedCv('${c.id}')">${esc(c.name)}</button>
  ${c.ats_score!=null?`<div class=ats-result><span class=mini-label>CV review score</span> <strong class=ats-score>${esc(c.ats_score)}/100</strong>
@@ -511,7 +533,7 @@ function applyOpen(id){
  const dialog = registrationDialog('Apply for '+opportunity.title,`<p>${esc(opportunity.company)}</p>
   ${D.cvs.length ? `<form class="registration-form">
    <label>Choose your CV<select name="cv" required>${D.cvs.map(cv=>`<option value="${cv.id}">${esc(cv.name)}</option>`).join('')}</select></label>
-   ${question ? `<p class="mut">SkillZea receives your saved CV. The assigned recruiter can view your application answer and the contact and education details from your profile.</p>
+   ${question ? `<p class="mut">Your saved CV, application answer, contact and education details will be shared only with the assigned SkillZea recruiter for this opportunity. You can reuse the same CV for other applications.</p>
     <label>${esc(question)}<textarea name="answer" rows="5" maxlength="2000" required></textarea></label>`
     : '<p class="mut">SkillZea saves a record of your application. Complete the company’s form in the new tab.</p>'}
    <button class="btn" type="submit">${question ? 'Submit application' : 'Continue to company form'}</button>
@@ -559,7 +581,7 @@ function applyOpen(id){
   } finally { button.disabled = false; }
  });
 }
-async function delCv(id){const c=D.cvs.find(x=>x.id===id);if(!confirm('Delete this CV? This cannot be undone.'))return;
+async function delCv(id){const c=D.cvs.find(x=>x.id===id);if(!c)return;const used=D.apps.some(a=>a.cv_id===id);if(!confirm(used?'Delete this CV? Companies reviewing applications that used it will no longer be able to open it. Your application history and statuses will remain.':'Delete this CV? This cannot be undone.'))return;
  const{error}=await sb.from('cvs').delete().eq('id',id);if(error)return toast(error.message);
  const{error:storageError}=await sb.storage.from('cvs').remove([c.path]);
  if(storageError)toast('CV record deleted, but its file could not be removed: '+storageError.message);else toast('CV deleted');
@@ -635,7 +657,7 @@ function showAtsDetails(id){
 }
 
 /* ---------- ADMIN ---------- */
-const tabs={ov:['chart','Overview'],users:['users','Students'],apps:['check','Applications'],exports:['file','Applicant Exports'],opps:['briefcase','Opportunities'],batches:['book','Courses'],reg:['check','Registrations'],enr:['award','Enrollments & Certificates'],ups:['bell','Updates']};
+const tabs={ov:['chart','Overview'],users:['users','Students'],apps:['check','Applications'],exports:['file','Applicant Exports'],reminders:['bell','Review Reminders'],opps:['briefcase','Opportunities'],batches:['book','Courses'],reg:['check','Registrations'],enr:['award','Enrollments & Certificates'],ups:['bell','Updates']};
 let A={};
 const st=(n,l)=>`<div class=stat><span>${l}</span><b>${n}</b></div>`;
 const U=id=>A.p.find(x=>x.id===id)||{};
@@ -643,8 +665,8 @@ const cvLink=c=>c?`<button class="text-button" type="button" data-cv-path="${esc
 async function adminView(t='ov',opportunityId=''){
  $('#app').classList.remove('student-workspace');
  $('#app').style.display='';
- const q=(x,o)=>sb.from(x).select(o||'*').order('created_at',{ascending:false});
- const[p,c,a,o,b,u,en,ce]=await Promise.all([sb.from('profiles').select('*').neq('role','admin').order('name'),q('cvs'),q('applications','*,opportunities(title,company),cvs(name,path)'),q('opportunities'),q('batches'),q('updates'),q('enrollments'),q('certificates')]);
+ const q=(x,o)=>allNewest(()=>sb.from(x).select(o||'*'));
+ const[p,c,a,o,b,u,en,ce]=await Promise.all([fetchAllRows(()=>sb.from('profiles').select('*').neq('role','admin')).then(r=>({...r,data:r.data?.sort((a,b)=>String(a.name).localeCompare(String(b.name)))})),q('cvs'),q('applications','*,opportunities(title,company),cvs(name,path)'),q('opportunities'),q('batches'),q('updates'),q('enrollments'),q('certificates')]);
  A={p:p.data||[],c:c.data||[],a:a.data||[],o:o.data||[],b:b.data||[],u:u.data||[],e:en.data||[],ce:ce.data||[]};
  $('#app').innerHTML=`<aside class="workspace-nav">${LOGO}
  ${Object.entries(tabs).map(([key,[icon,label]])=>`<button type="button" ${key===t?'aria-current="page"':''} onclick="adminView('${key}')">${ic(icon)}${label}</button>`).join('')}
@@ -652,6 +674,7 @@ async function adminView(t='ov',opportunityId=''){
  <main class="workspace-main"><header class="workspace-heading"><p>SkillZea Admin</p><h1>${tabs[t][1]}</h1></header><div id="ab"></div></main>`;
  const B=$('#ab');
  if([p,c,a,o,b,u,en,ce].some(result=>result.error)) toast('Some dashboard data could not be loaded.');
+ if(t==='reminders')return reminderAdminView(B);
  if(t==='ov'){
   B.innerHTML=`<div class="workspace-stats">${st(A.p.length,'Accounts')}${st(A.b.length,'Courses')}${st(A.e.length,'Enrollments')}${st(A.a.length,'Applications')}</div>
    <div class="sec"><h3>Manage SkillZea</h3><div class="action-row">
@@ -665,7 +688,7 @@ async function adminView(t='ov',opportunityId=''){
  if(t==='users'){
   B.innerHTML=`<div class=sec><div style="display:flex;gap:10px;margin-bottom:10px"><input id=sq placeholder="Search by name, college, course, phone or email..." oninput="userRows(this.value)" style="margin:0"><button class="btn dk" style="white-space:nowrap" onclick="exportCsv()">Export CSV</button></div><div style="overflow:auto"><table><thead><tr><th>Student</th><th>College / Course</th><th>Contact</th><th>CVs (ATS)</th><th>Applied to</th><th>Status / Action</th></tr></thead><tbody id=ur></tbody></table></div></div>`;userRows('')}
  if(t==='apps'){
-  B.innerHTML=`<div class=sec style="overflow:auto"><table><tr><th>Student</th><th>College</th><th>Opportunity</th><th>CV used</th><th>Response</th><th>Date</th></tr>${A.a.map(y=>{const s=U(y.user_id);return `<tr><td><b>${esc(s.name)}</b><br><small class=mut>${esc(s.phone)}</small></td><td>${esc(s.college)}</td><td>${esc(y.opportunities?.title)}<br><small class=mut>${esc(y.opportunities?.company)}</small></td><td>${cvLink(y.cvs)}</td><td>${y.application_answer != null ? `<details class="application-answer"><summary>View answer</summary><p>${esc(y.application_answer)}</p></details>` : '<span class="mut">External form</span>'}</td><td>${new Date(y.created_at).toLocaleDateString()}</td></tr>`}).join('')}</table></div>`}
+  B.innerHTML=`<div class=sec style="overflow:auto"><table><tr><th>Student</th><th>College</th><th>Opportunity</th><th>CV used</th><th>Response</th><th>Application status</th><th>Applied (IST)</th></tr>${A.a.map(y=>{const s=U(y.user_id);return `<tr><td><b>${esc(s.name)}</b><br><small class=mut>${esc(s.phone)}</small></td><td>${esc(s.college)}</td><td>${esc(y.opportunities?.title)}<br><small class=mut>${esc(y.opportunities?.company)}</small></td><td>${cvLink(y.cvs)}</td><td>${y.application_answer != null ? `<details class="application-answer"><summary>View answer</summary><p>${esc(y.application_answer)}</p></details>` : '<span class="mut">External form</span>'}</td><td>${applicationBadge(y)}${y.status_updated_at?`<br><small class='mut'>Updated ${esc(applicationDate(y.status_updated_at))}</small>`:''}</td><td>${esc(applicationDate(y.created_at))}</td></tr>`}).join('')}</table></div>`}
  if(t==='exports'){
   B.innerHTML=`<section class="sec" aria-labelledby="applicant-export-title">
    <h3 id="applicant-export-title">Download applicants by opportunity</h3>
@@ -681,7 +704,7 @@ async function adminView(t='ov',opportunityId=''){
   $('#applicant-export-form')?.addEventListener('submit',exportApplicants);
  }
  if(t==='opps'){
-  const assignments = await sb.from('opportunity_recruiters').select('opportunity_id,recruiter_email,access_enabled');
+  const assignments = await fetchAllRows(()=>sb.from('opportunity_recruiters').select('opportunity_id,recruiter_email,access_enabled,reminders_enabled,last_reminder_at'),'opportunity_id');
   if (!B.isConnected) return;
   A.recruiters = assignments.data || [];
   if (assignments.error) toast('Could not load recruiter assignments.');
@@ -773,7 +796,7 @@ async function exportApplicants(event){
   let cursor;
   for (;;) {
    const query = sb.from('applications')
-    .select('id,created_at,application_answer,profiles(name,college,course,email,phone),cvs(name)')
+    .select('id,created_at,application_answer,application_status,status_updated_at,profiles(name,college,course,email,phone),cvs(name)')
     .eq('opportunity_id',listing.id).order('id').limit(500);
    const {data,error} = await (cursor ? query.gt('id',cursor) : query);
    if (error) throw error;
@@ -786,14 +809,14 @@ async function exportApplicants(event){
    feedback.textContent = 'This listing has no applications yet.';
    return;
   }
-  const header = ['Company','Role','Applicant name','Email','Phone','College','Course','CV filename','Application method','Applicant question','Applicant answer','Recorded at (UTC)'];
+  const header = ['Company','Role','Applicant name','Email','Phone','College','Course','CV filename','Application method','Applicant question','Applicant answer','Application status','Status updated (UTC)','Recorded at (UTC)'];
   rows.sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
   const values = rows.map(row=>{
    const profile = row.profiles || {};
    const native = row.application_answer != null;
    return [listing.company,listing.title,profile.name,profile.email,profile.phone,profile.college,profile.course,
     row.cvs?.name,native ? 'Submitted on SkillZea' : 'External form handoff recorded',
-    native ? listing.application_question : '',row.application_answer,row.created_at ? new Date(row.created_at).toISOString() : ''];
+    native ? listing.application_question : '',row.application_answer,native ? (APPLICATION_STATES[row.application_status]?.label||'Submitted') : 'External form — status unavailable',row.status_updated_at ? new Date(row.status_updated_at).toISOString() : '',row.created_at ? new Date(row.created_at).toISOString() : ''];
   });
   const slug = `${listing.company}-${listing.title}`.normalize('NFKD').toLowerCase()
    .replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80);
