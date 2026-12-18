@@ -23,7 +23,8 @@
   "@context": "https://schema.org",
   "@type": "Organization",
   "name": "SkillZea India",
-  "url": "https://skillzea.in/"
+  "url": "https://skillzea.in/",
+  "logo": "https://skillzea.in/skillzea-logo.png"
 }</script>
 <script type="application/ld+json">{
   "@context": "https://schema.org",
@@ -207,7 +208,7 @@ input:focus,select:focus,textarea:focus{border-color:#58c9c4;box-shadow:0 0 0 3p
 #classroom button,#classroom .btn{margin:3px}
 #classroom [hidden]{display:none}
 #classroom .classroom-error{color:#99252a}
-</style><link rel="stylesheet" href="/public.css"><link rel="stylesheet" href="/guides.css"><link rel="stylesheet" href="/dashboard.css"></head><body>
+</style><link rel="stylesheet" href="/public.css?v=20261218-media"><link rel="stylesheet" href="/guides.css"><link rel="stylesheet" href="/dashboard.css"></head><body>
 <div class="front" id="public-home">
   <a class="front-skip" href="#front-main">Skip to content</a>
   <header class="front-header">
@@ -216,7 +217,7 @@ input:focus,select:focus,textarea:focus{border-color:#58c9c4;box-shadow:0 0 0 3p
       <nav aria-label="Explore SkillZea"><a href="#explore">Explore</a><a href="#public-ats">CV Checker</a><a href="#community">Community</a><a href="?portal=company">Company login</a></nav>
       <div class="front-actions"><button class="btn front-outline" type="button" onclick="authView()">Log in</button><button class="btn dk" type="button" onclick="authView('signup')">Sign up</button></div>
     </div>
-<nav class="links" aria-label="Student guides"><a href="/" aria-current="page">Home</a><a href="/internships-for-college-students-india/">Internships in India</a><a href="/cv-for-students-with-no-experience/">CV guide</a><a href="/skills-to-learn-in-college/">Skills roadmap</a><a href="/how-to-get-your-first-internship/">First internship</a></nav></header>
+<nav class="links" aria-label="Student guides"><a href="/" aria-current="page">Home</a><a href="/internships-for-college-students-india">Internships in India</a><a href="/cv-for-students-with-no-experience">CV guide</a><a href="/skills-to-learn-in-college">Skills roadmap</a><a href="/how-to-get-your-first-internship">First internship</a></nav></header>
   <main id="front-main" tabindex="-1">
     <section class="front-shell front-hero" aria-labelledby="front-title">
       <div>
@@ -231,6 +232,14 @@ input:focus,select:focus,textarea:focus{border-color:#58c9c4;box-shadow:0 0 0 3p
         <a href="#internships-info"><span data-front-icon="briefcase" aria-hidden="true"></span><span><strong>Explore internships</strong><small>Find roles that fit your skills</small></span><span aria-hidden="true">↗</span></a>
         <a href="#public-ats"><span data-front-icon="file" aria-hidden="true"></span><span><strong>Review your CV</strong><small>Get a score and practical suggestions</small></span><span aria-hidden="true">↗</span></a>
       </div>
+    </section>
+    <section class="front-shell featured-media" id="featured-flyers" aria-labelledby="flyer-title" hidden>
+      <header class="feature-heading"><div><h2 id="flyer-title">From SkillZea</h2></div></header>
+      <div class="featured-flyer-grid" aria-label="Featured announcements"></div>
+    </section>
+    <section class="front-shell featured-media" id="featured-courses" aria-labelledby="featured-course-title" hidden>
+      <header class="feature-heading"><div><h2 id="featured-course-title">Explore upcoming courses</h2><p>Find a mentor-led course that fits your goals.</p></div><a href="/dashboard/upcoming/" class="text-button">See all courses →</a></header>
+      <div class="featured-course-grid"></div>
     </section>
     <section class="front-band" id="explore" aria-labelledby="explore-title">
       <div class="front-shell">
@@ -270,13 +279,13 @@ input:focus,select:focus,textarea:focus{border-color:#58c9c4;box-shadow:0 0 0 3p
 <p>Now give yourself a small brief. Suppose your class has to choose an industrial visit. Compare two possible destinations in a spreadsheet, including travel time, cost and what students would learn. Write a short recommendation for the class group. You now have a reason to practise both analysis and writing.</p>
 <h3>Learn with a peer or mentor</h3>
 <p>Bring a first attempt to a friend before you spend another evening polishing it. Ask which option they would choose based on your comparison and why. If they have to ask whether the cost includes transport, you have found a useful improvement. Update the column heading and check the totals again.</p>
-<p>When you look at a course, decide what you want to be able to make by the end. Take a specific question to a mentor, such as how to compare two trips when only one quote includes lunch. Use the <a href="/skills-to-learn-in-college/">college skills roadmap</a> to plan a few short practice sessions around your timetable.</p>
+<p>When you look at a course, decide what you want to be able to make by the end. Take a specific question to a mentor, such as how to compare two trips when only one quote includes lunch. Use the <a href="/skills-to-learn-in-college">college skills roadmap</a> to plan a few short practice sessions around your timetable.</p>
 <h3>Choose an internship that fits your week</h3>
 <p>Picture a regular week at Delhi University or your own college. Put lectures, practicals, society meetings and travel on a calendar. Mark the hours you can offer even on a busy day. A remote role with a daily call during class can be harder to manage than a nearby weekend project.</p>
-<p>Read one role description and underline the tasks. If it mentions research, ask what the team needs at the end of the week. A list of contacts and a written comparison need different samples. Our <a href="/internships-for-college-students-india/">guide to internships for college students in India</a> helps you compare responsibilities, hours and stipend terms.</p>
+<p>Read one role description and underline the tasks. If it mentions research, ask what the team needs at the end of the week. A list of contacts and a written comparison need different samples. Our <a href="/internships-for-college-students-india">guide to internships for college students in India</a> helps you compare responsibilities, hours and stipend terms.</p>
 <h3>Give your first CV something specific to say</h3>
 <p>Return to the trip comparison. Explain what you compared, which costs you checked and how you presented the recommendation. Call it a class project or a practice exercise, whichever is accurate. Leave out classmates’ names and private details when sharing a sample.</p>
-<p>Use the <a href="/cv-for-students-with-no-experience/">student CV writing guide</a> to turn that work into a short project entry. Try the checker with a role description and read the suggestions alongside your draft. Keep the words you can explain in an interview. Then follow the <a href="/how-to-get-your-first-internship/">first internship application guide</a> to write a short note about why you chose the role and what you can show.</p>
+<p>Use the <a href="/cv-for-students-with-no-experience">student CV writing guide</a> to turn that work into a short project entry. Try the checker with a role description and read the suggestions alongside your draft. Keep the words you can explain in an interview. Then follow the <a href="/how-to-get-your-first-internship">first internship application guide</a> to write a short note about why you chose the role and what you can show.</p>
 </section><section class="front-band" id="community" aria-labelledby="community-title">
       <div class="front-shell">
         <h2 id="community-title">Student projects and internship updates</h2>
@@ -309,18 +318,19 @@ input:focus,select:focus,textarea:focus{border-color:#58c9c4;box-shadow:0 0 0 3p
       </div>
     </section>
   </main>
-  <footer class="front-footer"><div class="front-shell"><div><a href="#public-home" class="front-brand" aria-label="SkillZea home">Skill<span>Zea</span></a><p>Evolve. Learn. Conquer.</p></div><nav id="public-contact" aria-label="Contact SkillZea"></nav></div><nav class="links" aria-label="Footer pages"><a href="/" aria-current="page">Home</a><a href="/internships-for-college-students-india/">Internships in India</a><a href="/cv-for-students-with-no-experience/">CV guide</a><a href="/skills-to-learn-in-college/">Skills roadmap</a><a href="/how-to-get-your-first-internship/">First internship</a></nav></footer>
+  <footer class="front-footer"><div class="front-shell"><div><a href="#public-home" class="front-brand" aria-label="SkillZea home">Skill<span>Zea</span></a><p>Evolve. Learn. Conquer.</p></div><nav id="public-contact" aria-label="Contact SkillZea"></nav></div><nav class="links" aria-label="Footer pages"><a href="/" aria-current="page">Home</a><a href="/internships-for-college-students-india">Internships in India</a><a href="/cv-for-students-with-no-experience">CV guide</a><a href="/skills-to-learn-in-college">Skills roadmap</a><a href="/how-to-get-your-first-internship">First internship</a></nav></footer>
 </div>
 <div id="auth" hidden></div><div id="app" hidden></div><div id="toast" role="status"></div>
 <dialog id="classroom" aria-labelledby="classroom-title">
 <header><h2 id="classroom-title">Classroom</h2><button class="btn sm" id="classroom-refresh">Refresh</button><button class="btn sm dk" id="classroom-close">Close</button></header>
 <p id="classroom-error" class="classroom-error" role="status" hidden></p><div id="classroom-content"></div></dialog>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script defer src="/app.js?v=20261218"></script>
+<script defer src="/app.js?v=20261218-media"></script>
 <script defer src="/ats-checker.js?v=20261218"></script>
 <script defer src="/classroom.js?v=20261218"></script>
 <script defer src="/batch-registration.js?v=20261218"></script>
 <script defer src="/recruiter-portal.js?v=20261218"></script>
+<script defer src="/site-media.js?v=20261218"></script>
 <script defer src="/student-dashboard.js?v=20261218"></script>
 </body></html>
 

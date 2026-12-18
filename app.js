@@ -55,6 +55,7 @@ function publicView(){
  $('#app').hidden=true;$('#auth').hidden=true;$('#public-home').hidden=false;
  window.scrollTo(0,0);
  $('#front-main').focus({preventScroll:true});
+ if(typeof loadPublicMedia==='function')loadPublicMedia();
 }
 const logout=async()=>{
  const{error}=await sb.auth.signOut();
@@ -67,7 +68,7 @@ async function boot(){
  if(new URLSearchParams(location.search).get('portal')==='company'){
   return session ? recruiterView() : companyLoginView();
  }
- if(!session){if(isStudentPath(location.pathname))authView('login');return;}
+ if(!session){if(isStudentPath(location.pathname))authView('login');else if(typeof loadPublicMedia==='function')loadPublicMedia();return;}
  const{data:profile,error}=await sb.from('profiles').select('*').eq('id',session.user.id).single();
  if(error||!profile)return toast('Could not open your profile. Please try signing in again.');
  me=profile;
@@ -78,7 +79,7 @@ async function boot(){
  $('#public-home').hidden=true;$('#auth').hidden=true;$('#app').hidden=false;
  if(me.role==='admin'){if(isStudentPath(location.pathname))history.replaceState(null,'','/');return adminView();}
  const {data:teaching,error:teachingError}=await sb.from('batches')
-  .select('id,course_name,start_date,duration').eq('classroom_mentor',me.id).order('start_date',{ascending:true});
+  .select('id,course_name,start_date,duration,poster_path,poster_alt,archived_at').eq('classroom_mentor',me.id).order('start_date',{ascending:true});
  if(teachingError) toast('Could not load your teaching assignments.');
  if((teaching?.length || me.role==='mentor')&&!isStudentPath(location.pathname)) return mentorView(teaching||[]);
  return studentView();
@@ -114,10 +115,10 @@ async function studentView(){
  F='All';
  const q=(t,o)=>sb.from(t).select(o||'*').order('created_at',{ascending:false});
  const userId=me.id;
- const[a,b,c,d,e,f,g,h]=await Promise.all([allNewest(()=>sb.from('opportunities').select('*')),q('batches'),q('updates').limit(3),allNewest(()=>sb.from('cvs').select('*').eq('user_id',me.id)),allNewest(()=>sb.from('applications').select('*,opportunities(title,company),cvs(name)').eq('user_id',me.id)),allNewest(()=>sb.from('enrollments').select('*,batches(*)').eq('user_id',userId)),allNewest(()=>sb.from('certificates').select('*,batches(course_name)').eq('user_id',userId)),sb.from('batch_payment_orders').select('batch_id').eq('user_id',userId)]);
+ const[a,b,c,d,e,f,g,h,j]=await Promise.all([allNewest(()=>sb.from('opportunities').select('*')),q('batches'),q('updates').limit(3),allNewest(()=>sb.from('cvs').select('*').eq('user_id',me.id)),allNewest(()=>sb.from('applications').select('*,opportunities(title,company),cvs(name)').eq('user_id',me.id)),allNewest(()=>sb.from('enrollments').select('*,batches(*)').eq('user_id',userId)),allNewest(()=>sb.from('certificates').select('*,batches(course_name)').eq('user_id',userId)),sb.from('batch_payment_orders').select('batch_id').eq('user_id',userId),sb.from('batch_registrations').select('batch_id').eq('user_id',userId)]);
  if(me?.id!==userId)return;
- if([a,b,c,d,e,f,g,h].some(result=>result.error)) toast('Some student dashboard data could not be loaded.');
- D={opps:a.data||[],batches:b.data||[],ups:c.data||[],cvs:(d.data||[]).filter(x=>x.user_id===me.id),apps:e.data||[],enr:(f.data||[]).filter(x=>x.user_id===me.id),certs:g.data||[],paymentOrders:new Set((h.data||[]).map(o=>o.batch_id))};
+ if([a,b,c,d,e,f,g,h,j].some(result=>result.error)) toast('Some student dashboard data could not be loaded.');
+ D={opps:a.data||[],batches:b.data||[],ups:c.data||[],cvs:(d.data||[]).filter(x=>x.user_id===me.id),apps:e.data||[],enr:(f.data||[]).filter(x=>x.user_id===me.id),certs:g.data||[],paymentOrders:new Set((h.data||[]).map(o=>o.batch_id)),registrations:new Set((j.data||[]).map(o=>o.batch_id))};
  const nm=esc((me.name||'Student').split(' ')[0]),stat=(h,i,n,l)=>`<a class=stat2 href="${h}" data-student-route="${studentPage(h)}"><i class=ib>${ic(i)}</i><b>${n}</b><span class=lbl>${l}<i class=ca>${ic('arrow')}</i></span></a>`;
  $('#app').innerHTML=`<aside>${LOGO}<div style="height:14px"></div>
  ${D.batches.some(batch=>batch.classroom_mentor===me.id)||me.role==='mentor'?'<button class="btn" onclick="openMentorDashboard()">Mentor dashboard</button>':''}
@@ -130,7 +131,7 @@ async function studentView(){
  <div class="student-content grid"><div>
   <div class=hero><div><h1>Hey ${nm},<br>Keep going!</h1><p>Every course, every step, brings you closer to your bigger dreams.</p></div><div class=hart><span class=hw>Learn<br>Grow<br>Achieve</span>${art('#4ee6e0',230)}</div></div>
   <div class=sec id=mine>${hd('book','My Enrolled Batches')}<div class=cards>${D.enr.map(enrCard).join('')||'<p class=mut>You are not enrolled in a batch yet. Check upcoming batches below.</p>'}</div></div>
-  <div class=sec id=batches>${hd('rocket','Upcoming Batches')}<div class=cards id=bl>${D.batches.map(batch=>batchCard(batch)).join('')||'<p class=mut>No batch announced yet. Check back soon!</p>'}</div></div>
+  <div class=sec id=batches>${hd('rocket','Upcoming Batches')}<div class=cards id=bl>${upcomingBatches(D.batches).map(batch=>batchCard(batch)).join('')||'<p class=mut>No batch announced yet. Check back soon!</p>'}</div>${archivedRegistrationBatches(D).length?`<h3>Previous registrations</h3><div class=cards>${archivedRegistrationBatches(D).map(batch=>batchCard(batch)).join('')}</div>`:''}</div>
   <div class=sec id=opps>${hd('briefcase','Internships & Opportunities')}<div class=tabs>${['All','Paid','Stipend','Unpaid'].map(x=>`<button class="${x==='All'?'on':''}" onclick="setF('${x}',this)">${x}</button>`).join('')}</div><div id=ol>${oppList()}</div></div>
  </div><div>
   <div class=stats style="grid-template-columns:repeat(3,1fr);margin-bottom:18px">${stat(studentUrl('batches'),'book',D.enr.length,'Enrolled Batches')}${stat(studentUrl('certificates'),'award',D.certs.length,'Certificates Earned')}${stat(studentUrl('applications'),'briefcase',D.apps.length,'Applied Internships')}</div>
@@ -168,17 +169,20 @@ function webUrl(value) {
   return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
  } catch { return ''; }
 }
+const upcomingBatches = batches => batches.filter(batch=>!batch.archived_at);
+const archivedRegistrationBatches = data => data.batches.filter(batch=>batch.archived_at && (data.paymentOrders?.has(batch.id)||data.registrations?.has(batch.id)) && !data.enr.some(e=>e.batch_id===batch.id));
 const batchCard = (batch, actions) => {
  const cv = webUrl(batch.mentor_cv_url), form = webUrl(batch.form_link);
  const native = batch.registration_fee != null;
  const fee = native ? (Number(batch.registration_fee) ? money(batch.registration_fee) : 'Free') :
   (batch.price ? (Number.isFinite(Number(batch.price)) ? money(batch.price) : esc(batch.price)) : '');
  const enrolled = (D.enr || []).some(item => item.batch_id === batch.id);
- const register = enrolled ? '<span class="pill">Enrolled</span>' : (native || D.paymentOrders?.has(batch.id))
-  ? `<button class="btn" type="button" onclick="openRegistration('${batch.id}')">${D.paymentOrders?.has(batch.id)?'Resume registration':'Register for batch'} ${ic('arrow')}</button>`
-  : form ? `<a class="btn" href="${esc(form)}" target="_blank" rel="noopener noreferrer">Enroll now ${ic('arrow')}</a>`
+ const register = enrolled ? '<span class="pill">Enrolled</span>' : ((!batch.archived_at&&native) || D.paymentOrders?.has(batch.id) || D.registrations?.has(batch.id))
+  ? `<button class="btn" type="button" onclick="openRegistration('${batch.id}')">${D.registrations?.has(batch.id)?'View registration status':D.paymentOrders?.has(batch.id)?'Resume registration':'Register for batch'} ${ic('arrow')}</button>`
+  : form && !batch.archived_at ? `<a class="btn" href="${esc(form)}" target="_blank" rel="noopener noreferrer">Enroll now ${ic('arrow')}</a>`
   : '<span class="mut">Registration closed</span>';
- return `<article class="bcard"><div class="ban2"><span>${esc(batch.course_name)}</span>${ic('book')}</div>
+ return `<article class="bcard">${batch.poster_path?imageTag(batch.poster_path,batch.poster_alt||batch.course_name):''}<div class="ban2"><span>${esc(batch.course_name)}</span>${ic('book')}</div>
+  ${batch.archived_at?'<p class="mut"><span class="pill">Archived</span> Closed to new registrations.</p>':''}
   ${batch.mentor_name ? `<p class="mut">Mentor: ${esc(batch.mentor_name)}</p>` : ''}
   <p class="mut">${[esc(batch.duration),fee,batch.start_date ? 'Starts '+esc(batch.start_date) : ''].filter(Boolean).join(' · ')}</p>
   ${batch.mentor_about ? `<p class="mut">${esc(batch.mentor_about)}</p>` : ''}
@@ -198,7 +202,7 @@ function openSavedCv(id){const file=D.cvs.find(c=>c.id===id);if(file)openCv(file
 let F='All';
 const oppList=(t='')=>{t=t.toLowerCase();const ap=alreadyApplied;return D.opps.filter(o=>(F==='All'||o.pay_type===F)&&((o.title||'')+' '+(o.company||'')).toLowerCase().includes(t)).sort((a,b)=>ap(a)-ap(b)).map(oppRow).join('')||'<p class=mut>No opportunities found.</p>'};
 function setF(x,b){F=x;b.parentNode.querySelectorAll('button').forEach(y=>y.classList.remove('on'));b.classList.add('on');$('#ol').innerHTML=oppList($('.student-search input')?.value||'')}
-function find(t){t=t.toLowerCase();$('#ol').innerHTML=oppList(t);$('#bl').innerHTML=D.batches.filter(b=>((b.course_name||'')+' '+(b.mentor_name||'')).toLowerCase().includes(t)).map(batch=>batchCard(batch)).join('')}
+function find(t){t=t.toLowerCase();$('#ol').innerHTML=oppList(t);$('#bl').innerHTML=upcomingBatches(D.batches).filter(b=>((b.course_name||'')+' '+(b.mentor_name||'')).toLowerCase().includes(t)).map(batch=>batchCard(batch)).join('')}
 let cvUploadInProgress=false;
 async function upCv(){
  if(cvUploadInProgress)return;
@@ -360,7 +364,7 @@ function showAtsDetails(id){
 }
 
 /* ---------- ADMIN ---------- */
-const tabs={ov:['chart','Overview'],users:['users','Students'],apps:['check','Applications'],exports:['file','Applicant Exports'],reminders:['bell','Review Reminders'],opps:['briefcase','Opportunities'],batches:['book','Courses'],reg:['check','Registrations'],enr:['award','Enrollments & Certificates'],ups:['bell','Updates']};
+const tabs={ov:['chart','Overview'],users:['users','Students'],apps:['check','Applications'],exports:['file','Applicant Exports'],reminders:['bell','Review Reminders'],opps:['briefcase','Opportunities'],batches:['book','Courses'],flyers:['file','Homepage flyers'],reg:['check','Registrations'],enr:['award','Enrollments & Certificates'],ups:['bell','Updates']};
 let A={};
 const st=(n,l)=>`<div class=stat><span>${l}</span><b>${n}</b></div>`;
 const U=id=>A.profileById?.get(id)||{};
@@ -386,7 +390,7 @@ async function adminView(t='ov',opportunityId=''){
   q(['users','apps','opps','reminders'].includes(t),'applications',t==='apps'?'*,opportunities(title,company),cvs(name,path),profiles(name,college,phone)':t==='users'?'id,user_id,opportunities(title)':t==='reminders'?'id,opportunity_id,application_status,application_answer,created_at,status_updated_at':'id,opportunity_id');
  const counts=t==='ov'?Promise.all([
   sb.from('profiles').select('id',{count:'exact',head:true}).neq('role','admin'),
-  sb.from('batches').select('id',{count:'exact',head:true}),
+  sb.from('batches').select('id',{count:'exact',head:true}).is('archived_at',null),
   sb.from('enrollments').select('id',{count:'exact',head:true}),
   sb.from('applications').select('id',{count:'exact',head:true})]):Promise.resolve([]);
  const [p,c,a,o,b,u,en,ce,stats]=await Promise.all([pQuery,q(t==='users','cvs','id,user_id,name,path,ats_score'),appQuery,
@@ -409,6 +413,7 @@ async function adminView(t='ov',opportunityId=''){
    <div class="sec"><h3>Recent applications</h3>${A.a.slice(0,5).map(y=>`<div class="row"><div class="g"><b>${esc(y.profiles?.name||U(y.user_id).name)}</b> · ${esc(y.opportunities?.title)}<br><small class="mut">${esc(y.opportunities?.company)}</small></div></div>`).join('')||'<p class="mut">No applications yet.</p>'}</div>`;
  }
  if(t==='reg') await renderRegistrations(B);
+ if(t==='flyers') return renderFlyers(B);
  if(t==='users'){
   B.innerHTML=`<div class=sec><div style="display:flex;gap:10px;margin-bottom:10px"><input id=sq placeholder="Search by name, college, course, phone or email..." oninput="userRows(this.value)" style="margin:0"><button class="btn dk" style="white-space:nowrap" onclick="exportCsv()">Export CSV</button></div><div style="overflow:auto"><table><thead><tr><th>Student</th><th>College / Course</th><th>Contact</th><th>CVs (ATS)</th><th>Applied to</th><th>Status / Action</th></tr></thead><tbody id=ur></tbody></table></div><div id="user-pagination" class="action-row"></div></div>`;userRows('')}
  if(t==='apps'){
@@ -456,13 +461,13 @@ async function adminView(t='ov',opportunityId=''){
     <label>Learning link<input type="url" id="ll"></label>
     <label>Fee in ₹<input type="number" id="cp" min="0" max="99999999.99" step="0.01" required></label>
     <label>Merchant UPI ID for paid courses<input id="upi" autocomplete="off"></label>
-    <p class="mut">Enter ₹0 for free registration. For paid batches, verify the transaction in your bank account before approving enrollment.</p>
+    <label>Course poster (optional, 4:5 portrait)<input type="file" id="course-poster" accept="image/jpeg,image/png,image/webp"></label>
+    <label>Poster image description (optional)<input id="course-poster-alt" maxlength="240" placeholder="Defaults to the course name"></label>
+    <p class="mut">Recommended poster dimensions: 1080 × 1350 pixels. You can add or replace the image later. Enter ₹0 for free registration. For paid batches, verify the transaction in your bank account before approving enrollment.</p>
     <div><button class="btn" type="submit">Publish course</button></div>
-   </form></details><div class="sec"><h3>Live courses</h3><div class="cards">
-    ${A.b.map(batch=>batchCard(batch,`<button class="btn sm" onclick="classroom.open('${batch.id}')">Manage classroom</button>
-     <button class="btn sm" onclick="configureRegistration('${batch.id}')">Registration settings</button>
-     <button class="text-button" onclick="del('batches','${batch.id}','batches')">Delete</button>`)).join('')||'<p class="mut">No courses yet.</p>'}
-   </div></div>`;
+   </form></details><div class="sec"><h3>Live courses</h3><p class="mut">Archive a course to stop new registrations without losing students or payments. Permanent deletion is only allowed for an empty course.</p><div class="cards">
+    ${upcomingBatches(A.b).map(adminBatchCard).join('')||'<p class="mut">No live courses.</p>'}
+   </div></div><div class="sec"><h3>Archived courses</h3><p class="mut">Existing students and pending payment orders retain access. Restore a course to accept new registrations again.</p><div class="cards">${A.b.filter(b=>b.archived_at).map(adminBatchCard).join('')||'<p class="mut">No archived courses.</p>'}</div></div>`;
  }
  if(t==='enr'){
   if(!A.b.find(x=>x.id===window.EB))window.EB=A.b[0]?.id;
@@ -601,16 +606,59 @@ async function addBatch(){
  const button = form.querySelector('[type="submit"]');
  const settings = registrationSettings(v('cp'),v('upi'));
  if (!settings || !v('cn')) return toast('Enter the course name, fee and a valid merchant UPI ID for a paid batch.');
- button.disabled = true;
+ button.disabled = true;let poster='';
  try {
+  const posterFile=$('#course-poster')?.files[0];
+  if(posterFile)poster=await uploadPromoImage(posterFile,'posters');
   const file = $('#mc').files[0];
   const cv = await pub(file);
-  if(file && !cv) return;
-  done(await sb.from('batches').insert({
+  if(file && !cv) {if(poster)await cleanupPromoImage(poster);return;}
+  const result=await sb.from('batches').insert({
    course_name:v('cn'),mentor_name:v('mn'),mentor_about:v('ma'),mentor_cv_url:cv,duration:v('cd'),
-   price:v('cp'),start_date:v('sd')||null,form_link:'',learn_link:v('ll')||null,...settings
-  }),'batches');
- } finally { button.disabled = false; }
+   price:v('cp'),start_date:v('sd')||null,form_link:'',learn_link:v('ll')||null,...settings,
+   poster_path:poster||null,poster_alt:poster?(v('course-poster-alt')||v('cn')).slice(0,240):null
+  });
+  if(result.error&&poster)await cleanupPromoImage(poster);
+  done(result,'batches');
+ } catch(e){if(poster)await cleanupPromoImage(poster);toast(e.message||'Unable to publish course.');}
+ finally { button.disabled = false; }
 }
 async function addUp(){done(await sb.from('updates').insert({text:v('ut')}),'ups')}
 async function del(t,id,tab){if(confirm('Delete this?'))done(await sb.from(t).delete().eq('id',id),tab)}
+
+// Archive is reversible. Database foreign keys protect all linked records,
+// even if a different client attempts to delete the batch directly.
+function adminBatchCard(batch){
+ return batchCard(batch,`<button class="btn sm" onclick="classroom.open('${batch.id}')">Manage classroom</button>
+ <button class="btn sm" onclick="configureRegistration('${batch.id}')">Registration settings</button>
+ <button class="btn sm" type="button" onclick="manageCoursePoster('${batch.id}')">${batch.poster_path?'Edit poster':'Add 4:5 poster'}</button>
+ <button class="btn sm" type="button" onclick="setBatchArchived('${batch.id}',${!batch.archived_at},this)">${batch.archived_at?'Restore':'Archive'}</button>
+ <button class="text-button" type="button" onclick="deleteEmptyBatch('${batch.id}',this)">Delete empty course</button>`);
+}
+async function setBatchArchived(id,archive,button){
+ const batch=A.b.find(b=>b.id===id);
+ if(!batch||me?.role!=='admin'||!!batch.archived_at===archive)return;
+ if(!confirm(archive?'Archive '+batch.course_name+'? New registrations will close. Existing records and classroom access are retained.':'Restore '+batch.course_name+' and reopen it to new registrations?'))return;
+ button.disabled=true;
+ try{
+  const {data,error}=await sb.from('batches').update({archived_at:archive?new Date().toISOString():null}).eq('id',id).select('id,archived_at').single();
+  if(error||!data||!!data.archived_at!==archive){toast(error?.message||'Course status not saved.');return;}
+  toast(archive?'Course archived. Existing records retained.':'Course restored.');
+  await adminView('batches');
+ }catch{toast('Unable to save course status. Refresh and retry.');}
+ finally{button.disabled=false;}
+}
+async function deleteEmptyBatch(id,button){
+ const batch=A.b.find(b=>b.id===id);
+ if(!batch||me?.role!=='admin')return;
+ if(!confirm('Permanently delete '+batch.course_name+'? Only a course with no linked records can be deleted. Archive it instead if you want to keep it.'))return;
+ button.disabled=true;
+ try{
+  const {data,error}=await sb.rpc('delete_empty_batch',{p_batch_id:id});
+  if(error?.code==='23503'){toast('This course has linked records and cannot be deleted. Use Archive instead.');return;}
+  if(error||data!==true){toast(error?.message||'Course was not deleted.');return;}
+  if(batch.poster_path)await cleanupPromoImage(batch.poster_path);
+  toast('Empty course deleted.');await adminView('batches');
+ }catch{toast('Could not delete course. Refresh and retry.');}
+ finally{button.disabled=false;}
+}
