@@ -1,6 +1,8 @@
 const cvReview = (() => {
   const MAX_PDF_BYTES = 5 * 1024 * 1024;
   const MAX_PAGES = 10;
+  const MAX_TEXT_CHARS = 200000;
+  const MAX_TEXT_ITEMS = 50000;
   const STOP = new Set(('and the for from are can could have has had with not but was you who all also any many may such than too should about ability able across apply business candidate company day demonstrate duties employer excellent experience first following good including knowledge looking management must needs offer person position preferred provide qualifications related required requirements responsibility responsibilities role seeking skills strong successful support team their these they this through understanding using were what when where which will with work working would years your').split(' '));
   const PHRASES = 'data analysis|project management|market research|financial modelling|data visualisation|customer service|content writing|social media|digital marketing|google analytics|google sheets|power bi|machine learning|graphic design|user research|business development|search engine optimization|microsoft excel'.split('|');
   const ACTION = /\b(led|built|managed|created|designed|developed|organized|organised|launched|improved|increased|reduced|analyzed|analysed|coordinated|conducted|delivered|implemented|wrote|trained|presented|researched|automated|optimized|optimised|generated|planned)\b/gi;
@@ -20,6 +22,7 @@ const cvReview = (() => {
   }
 
   function analyze(source, description = '') {
+    if (source.length > MAX_TEXT_CHARS || description.length > 16000) throw new Error('The CV or job description is too long. Use a shorter document.');
     const lines = source.replaceAll('\u00a0', ' ').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
     const text = normalize(lines.join(' '));
     const words = text.match(/[\p{L}\p{N}]+/gu)?.length || 0;
@@ -86,6 +89,7 @@ const cvReview = (() => {
       const pdf = await task.promise;
       if (pdf.numPages > MAX_PAGES) throw new Error('Use a PDF of 10 pages or fewer, or paste the relevant pages as text.');
       const pages = [];
+      let totalChars=0,totalItems=0;
       for (let index = 1; index <= pdf.numPages; index++) {
         const page = await pdf.getPage(index);
         const content = await page.getTextContent();
@@ -94,6 +98,8 @@ const cvReview = (() => {
         let height;
         for (const item of content.items) {
           if (typeof item.str !== 'string') continue;
+          totalChars+=item.str.length;totalItems++;
+          if(totalChars>MAX_TEXT_CHARS||totalItems>MAX_TEXT_ITEMS)throw new Error('This PDF is too complex. Use a shorter PDF or paste the relevant text.');
           const nextHeight = item.transform?.[5];
           if (height !== undefined && Math.abs(height - nextHeight) > 3 && line) {
             lines.push(line);
@@ -120,3 +126,4 @@ const cvReview = (() => {
 
   return { analyze, extract, saved };
 })();
+

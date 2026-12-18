@@ -35,8 +35,11 @@ function setupStudentPages(){
  old.remove();app.classList.add('student-workspace');
  const legacy={top:'dashboard',mine:'batches',batches:'upcoming',opps:'internships',apps:'applications',certs:'certificates',cvs:'cvs',about:'contact'};
  const key=isStudentPath(location.pathname)?studentPage():legacy[location.hash.slice(1)]||'dashboard';
- history.replaceState(null,'',studentUrl(key));
+ const pending=new URLSearchParams(location.search).get('registration');
+ const resume=key==='upcoming'&&pending&&/^[0-9a-f-]{36}$/i.test(pending)&&D.batches.some(b=>b.id===pending);
+ history.replaceState(null,'',studentUrl(key)+(resume?'?registration='+encodeURIComponent(pending):''));
  displayStudentPage(key,false);
+ if(resume)openRegistration(pending);
 }
 function displayStudentPage(key,focus=true){
  if(!Object.hasOwn(STUDENT_PAGES,key))key='dashboard';
@@ -84,4 +87,8 @@ async function refreshStudentApplications(manual=false){
 }
 setInterval(()=>{
  if(document.visibilityState==='visible' && me && isStudentPath(location.pathname) && ['applications','internships'].includes(studentPage()))refreshStudentApplications();
-},30000);
+},60000);
+
+// All defer scripts, including this one, execute in document order.
+boot().catch(()=>toast('Unable to load your dashboard. Please refresh and try again.'));
+

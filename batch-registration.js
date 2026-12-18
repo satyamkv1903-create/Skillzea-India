@@ -32,56 +32,96 @@ function registrationDialog(title, content) {
  return dialog;
 }
 
+// UPI apps are external. A return to the browser is never evidence of payment.
+function paymentOrderReference(order) {
+ return String(order.id).replaceAll('-','').toUpperCase();
+}
+function upiPaymentUri(order) {
+ const amount=Number(order.amount), ref=paymentOrderReference(order);
+ if (!(amount>0) || !/^[A-Za-z0-9._-]{2,100}@[A-Za-z0-9.-]{2,60}$/.test(order.merchant_upi||'') || !/^[A-F0-9]{32}$/.test(ref))
+  throw new Error('Payment setup is unavailable.');
+ const params=new URLSearchParams({pa:order.merchant_upi,pn:'SkillZea India',tr:ref,tn:'SkillZea '+ref,am:amount.toFixed(2),cu:'INR'});
+ return 'upi://pay?'+params.toString().replaceAll('+','%20');
+}
+function registrationStatus(status,paid) {
+ return ({pending:paid?'Payment reference received. Your payment is awaiting bank verification. Do not pay again.':'Registration received. Awaiting review.',
+ approved:'Your registration is approved. Open My Batches to join.',
+ declined:'This registration was declined. Contact skillzeaindia@zohomail.com for help.'})[status] || 'Check with SkillZea support.';
+}
+let registrationOpening=false;
 async function openRegistration(id) {
+ if(registrationOpening || document.querySelector('.registration-dialog[open]'))return;
  const batch = D.batches.find(item=>item.id===id);
- if (!batch || batch.registration_fee==null) return;
- const {data:existing,error} = await sb.from('batch_registrations').select('status')
-   .eq('batch_id',id).eq('user_id',me.id).maybeSingle();
- if (error) return toast('Registration is temporarily unavailable.');
- if (document.querySelector('.registration-dialog[open]')) return;
- if (existing) {
-  const messages = {
-   pending:'Your registration is awaiting review.',
-   approved:'Your registration is approved. Open My Batches to join.',
-   declined:'This registration was declined. Contact skillzeaindia@zohomail.com for help.'
-  };
-  registrationDialog(batch.course_name,`<p>${messages[existing.status]}</p>`);
-  return;
- }
-
- const amount = Number(batch.registration_fee);
- const payment = new URLSearchParams({pa:batch.merchant_upi||'',pn:'SkillZea India',am:amount.toFixed(2),cu:'INR'});
- const dialog = registrationDialog(batch.course_name,`<p>Registering as <strong>${esc(me.name || me.email)}</strong></p>
-  <p>Batch fee <strong>${amount ? money(amount) : 'Free'}</strong></p>
-  <form class="registration-form">
-   ${amount ? `<div class="payment-box">
-    <a class="btn" href="upi://pay?${esc(payment.toString())}">Pay by any UPI app</a>
-    <p>On desktop, open your UPI app and pay <strong>${esc(batch.merchant_upi)}</strong>.</p>
-    <p>Enter the transaction reference after payment. SkillZea will verify receipt before enrolling you.</p>
-    <label>UPI transaction reference<input name="reference" required minlength="6" maxlength="40" pattern="[A-Za-z0-9]{6,40}" autocomplete="off"></label>
-    </div>` : ''}
-   <button class="btn dk" type="submit">Submit registration</button>
-   <p role="status" class="form-feedback"></p>
-  </form>`);
- dialog.querySelector('.registration-form').addEventListener('submit',async event=>{
-  event.preventDefault();
-  const form = event.currentTarget, button = event.submitter;
-  const feedback = form.querySelector('.form-feedback');
-  button.disabled = true;
-  const reference = new FormData(form).get('reference');
-  try {
-   const {error:submitError} = await sb.from('batch_registrations').insert({
-    batch_id:id, amount, payment_reference:reference ? reference.toUpperCase() : null
+ if (!batch || !me) return;
+ const userId=me.id;
+ registrationOpening=true;
+ let dialog;
+ try {
+  dialog=registrationDialog(batch.course_name,'<p role="status">Opening your secure registration…</p>');
+  dialog.addEventListener('close',()=>{
+   const clean=new URL(location.href);
+   if(clean.searchParams.get('registration')===id){clean.searchParams.delete('registration');history.replaceState(null,'',clean);}
+  },{once:true});
+  const {data:existing,error}=await sb.from('batch_registrations').select('status,amount').eq('batch_id',id).eq('user_id',userId).maybeSingle();
+  if(error)throw error;
+  if(me?.id!==userId||!dialog.open)return;
+  const body=document.createElement('div');
+  dialog.append(body);
+  dialog.querySelector(':scope > p').remove();
+  if(existing){body.textContent=registrationStatus(existing.status,Number(existing.amount)>0);return;}
+  const {data:order,error:orderError}=await sb.rpc('prepare_batch_payment',{p_batch_id:id}).single();
+  if(orderError||!order)throw orderError||new Error('Order unavailable');
+  if(me?.id!==userId||!dialog.open)return;
+  D.paymentOrders?.add(id);
+  const amount=Number(order.amount), ref=paymentOrderReference(order), paid=amount>0;
+  // Preserve the order's server-stored amount and merchant, never a client quote.
+  body.innerHTML=`<p>Registering as <strong>${esc(me.name || me.email)}</strong></p>
+   <p>Batch fee: <strong>${paid?money(amount):'Free'}</strong></p>
+   <form class="registration-form">
+    ${paid?`<div class="payment-box">
+     <p><strong>Order reference</strong><br><small style="overflow-wrap:anywhere">${esc(ref)}</small></p>
+     <p>Pay exactly <strong>${money(amount)}</strong> to <strong style="overflow-wrap:anywhere">${esc(order.merchant_upi)}</strong>.</p>
+     <a class="btn" href="${esc(upiPaymentUri(order))}" data-open-upi>Open UPI app</a>
+     <button type="button" class="btn sm" data-copy-upi>Copy UPI ID</button>
+     <p>On a computer or if the app cannot open, pay the same amount to this UPI ID in your banking app. Add the order reference in the payment note if supported.</p>
+     <p><strong>Already paid?</strong> Return here and enter the UPI transaction reference shown on your successful payment receipt. Do not pay again.</p>
+     <label>UPI transaction reference (UTR)<input name="reference" required minlength="6" maxlength="40" pattern="[A-Za-z0-9]{6,40}" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+     <p class="mut">Your registration will be approved only after SkillZea checks the actual bank receipt.</p>
+     </div>`:''}
+    <button class="btn dk" type="submit">${paid?'Submit payment reference':'Submit registration'}</button>
+    <p role="status" class="form-feedback"></p>
+   </form>`;
+  const form=body.querySelector('form'),feedback=form.querySelector('.form-feedback');
+  if(paid){
+   const url=new URL(location.href);
+   url.searchParams.set('registration',id);
+   history.replaceState(null,'',url);
+   form.querySelector('[data-open-upi]').addEventListener('click',()=>{feedback.textContent='After payment, return to this page. Your order is saved. If the app does not open, use the UPI ID above.';});
+   form.querySelector('[data-copy-upi]').addEventListener('click',async()=>{
+    try{await navigator.clipboard.writeText(order.merchant_upi);feedback.textContent='UPI ID copied.';}
+    catch{feedback.textContent='Copy the UPI ID displayed above manually.';}
    });
-   if (submitError) {
-    feedback.textContent = submitError.code==='23505'
-     ? 'You may already have registered, or this payment reference is already in use. Reopen this form to check your status.'
-     : 'Could not submit. Refresh to check the current batch fee and availability before retrying.';
-    return;
-   }
-   form.outerHTML = '<p role="status">Registration received. Your request is awaiting review.</p>';
-  } finally { button.disabled = false; }
- });
+  }
+  form.addEventListener('submit',async event=>{
+   event.preventDefault();
+   const button=event.submitter;
+   if(button.disabled)return;
+   button.disabled=true;
+   try {
+    const reference=(new FormData(form).get('reference')||'').trim().toUpperCase()||null;
+    const {data:result,error:submitError}=await sb.rpc('submit_batch_payment',{p_order_id:order.id,p_reference:reference}).single();
+    if(submitError) {
+     // In particular, a reused UTR never creates another registration.
+     feedback.textContent=submitError.code==='23505'?'This transaction reference is already in use. Verify your reference or contact SkillZea. Do not pay again.':'Could not submit. Your order is saved; retry or reopen the batch to check its status.';
+     return;
+    }
+    form.outerHTML=`<p role="status">${esc(registrationStatus(result.status,paid))}</p>`;
+   }catch{feedback.textContent='Connection interrupted. Your order is saved. Reopen the batch and check its status before retrying.';}
+   finally{button.disabled=false;}
+  });
+ }catch(error){
+  if(dialog?.open){dialog.querySelector(':scope > div')?.remove();const message=dialog.querySelector(':scope > p')||dialog.appendChild(document.createElement('p'));message.setAttribute('role','status');message.textContent='Registration is temporarily unavailable. Reopen the batch to retry. If you already paid, do not pay again; contact SkillZea.';}
+ }finally{registrationOpening=false;}
 }
 
 function configureRegistration(id) {
@@ -135,36 +175,33 @@ function configureRegistration(id) {
  });
 }
 
-async function renderRegistrations(container) {
- container.innerHTML = '<div class="sec"><p role="status">Loading registrations…</p></div>';
- const {data,error} = await sb.from('batch_registrations').select('*').order('created_at',{ascending:false});
- if (error) {
-  container.innerHTML = '<div class="sec"><p role="status">Could not load registrations.</p></div>';
-  return;
- }
- if (!data.length) {
-  container.innerHTML = '<div class="sec"><p>No registrations yet. Enable SkillZea registration in a course’s settings.</p></div>';
-  return;
- }
- container.innerHTML = `<div class="sec"><p class="mut">Verify paid transactions in your bank account before approving. Approval enrolls the student.</p>
- <div class="table-scroll"><table><thead><tr><th>Student</th><th>Batch</th><th>Fee</th><th>UPI reference</th><th>Status</th></tr></thead><tbody>
- ${data.map(row=>`<tr><td><strong>${esc(U(row.user_id).name)}</strong><br>${esc(U(row.user_id).email)}</td>
-  <td>${esc(A.b.find(batch=>batch.id===row.batch_id)?.course_name)}</td><td>${money(row.amount)}</td>
-  <td>${esc(row.payment_reference || '–')}</td><td>${esc(row.status)}
-  ${row.status==='pending' ? `<div class="action-row"><button class="btn sm" data-approve="true" data-id="${row.id}">Approve</button>
-   <button class="text-button" data-approve="false" data-id="${row.id}">Decline</button></div>` : ''}</td></tr>`).join('')}
- </tbody></table></div></div>`;
- container.querySelectorAll('[data-approve]').forEach(button=>button.addEventListener('click',async ()=>{
-  const approve = button.dataset.approve==='true';
-  const row = data.find(item=>item.id===button.dataset.id);
-  if (!confirm(approve ? (Number(row.amount)>0 ? 'Confirm receipt of this payment and enroll the student?' : 'Approve and enroll the student?') : 'Decline this registration?')) return;
-  button.disabled=true;
-  try {
+async function renderRegistrations(container,page=0) {
+ const size=50;
+ container.innerHTML='<div class="sec"><p role="status">Loading registrations…</p></div>';
+ const {data,error}=await sb.from('batch_registrations')
+  .select('id,user_id,batch_id,amount,payment_reference,status,created_at,profiles(name,email),batches(course_name),batch_payment_orders(id,merchant_upi,created_at)')
+  .order('created_at',{ascending:false}).order('id',{ascending:false}).range(page*size,page*size+size);
+ if(error){container.innerHTML='<div class="sec"><p role="status">Could not load registrations.</p></div>';return;}
+ const more=data.length>size, rows=data.slice(0,size);
+ container.innerHTML=`<div class="sec"><p class="mut">Check the bank statement for the actual credit, amount, payee and UPI reference before approving. A submitted reference alone is not proof of payment.</p>
+ <div class="table-scroll"><table><thead><tr><th>Student</th><th>Batch</th><th>Fee</th><th>Payment details</th><th>Status</th></tr></thead><tbody>
+ ${rows.map(row=>`<tr><td><strong>${esc(row.profiles?.name)}</strong><br>${esc(row.profiles?.email)}</td>
+  <td>${esc(row.batches?.course_name)}</td><td>${money(row.amount)}</td>
+  <td>${esc(row.payment_reference||'–')}${row.batch_payment_orders&&Number(row.amount)>0?`<br><small>Payee: ${esc(row.batch_payment_orders.merchant_upi)}<br>Order: ${esc(paymentOrderReference(row.batch_payment_orders))}</small>`:''}</td>
+  <td>${esc(row.status)}${row.status==='pending'?`<div class="action-row"><button class="btn sm" data-approve="true" data-id="${row.id}">Approve</button>
+   <button class="text-button" data-approve="false" data-id="${row.id}">Decline</button></div>`:''}</td></tr>`).join('')||'<tr><td colspan="5">No registrations on this page.</td></tr>'}
+ </tbody></table></div><div class="action-row"><button class="btn sm" data-prev ${page===0?'disabled':''}>Previous</button><span>Page ${page+1}</span><button class="btn sm" data-next ${!more?'disabled':''}>Next</button></div></div>`;
+ container.querySelector('[data-prev]').onclick=()=>renderRegistrations(container,page-1);
+ container.querySelector('[data-next]').onclick=()=>renderRegistrations(container,page+1);
+ container.querySelectorAll('[data-approve]').forEach(button=>button.addEventListener('click',async()=>{
+  const approve=button.dataset.approve==='true',row=rows.find(item=>item.id===button.dataset.id);
+  if(!row||!confirm(approve?(Number(row.amount)>0?'Have you verified the actual credit in your bank statement, including amount and UPI reference? Approving enrolls the student.':'Approve and enroll the student?'):'Decline this registration?'))return;
+  const controls=button.parentNode.querySelectorAll('button');controls.forEach(b=>b.disabled=true);
+  try{
    const {error:reviewError}=await sb.rpc('review_batch_registration',{registration_id:row.id,approve});
-   if (reviewError) { toast(reviewError.message); return; }
-   toast(approve ? 'Registration approved' : 'Registration declined');
-   await renderRegistrations(container);
-  } finally { button.disabled=false; }
+   if(reviewError){toast(reviewError.message);return;}
+   toast(approve?'Registration approved':'Registration declined');
+   await renderRegistrations(container,page);
+  }finally{controls.forEach(b=>b.disabled=false);}
  }));
 }
-
