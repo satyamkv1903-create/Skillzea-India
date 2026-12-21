@@ -92,3 +92,56 @@ test('manual fallback can publish an exact canonical LinkedIn listing without pr
  linkInput.value='https://www.linkedin.com/jobs/view/1234567/';
  await context.result.publishLinkedIn(form);assert.equal(saved.length,1);assert.match(status.textContent,/URL changed/);
 });
+
+function pasteContext(extra={}){
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const context=vm.createContext({URL,Date,esc,ini:()=> 'S',ic:()=>'',...extra});
+ vm.runInContext(fs.readFileSync('linkedin-opportunities.js','utf8')+'\nresult={parseLinkedInPaste,linkedinSlugDetails,smartPasteLinkedIn,linkedinAdminMarkup}',context);
+ return context;
+}
+test('smart paste extracts a typical job header and JD, drops unrelated footer and leaves unknown pay blank',()=>{
+ const {parseLinkedInPaste}=pasteContext().result;
+ const pasted='Snapdeal logo\nSocial Media Marketing Intern\nSnapdeal\nGurugram, Haryana, India · 2 days ago\nHybrid\nEasy Apply\nAbout the job\nSupport the marketing team.\nCreate original campaign ideas.\nShow more\nSimilar jobs\nDifferent employer';
+ const job=parseLinkedInPaste(pasted,'',sample);
+ assert.equal(job.title,'Social Media Marketing Intern');assert.equal(job.company,'Snapdeal');
+ assert.equal(job.location,'Gurugram, Haryana, India');assert.equal(job.work_mode,'Hybrid');
+ assert.equal(job.job_description,'Support the marketing team.\nCreate original campaign ideas.');
+ assert.equal(job.stipend,undefined);assert.equal(job.duration,undefined);assert.equal(job.pay_type,undefined);
+});
+test('smart paste supports labeled details, exact dates and a user-authored description',()=>{
+ const {parseLinkedInPaste}=pasteContext().result;
+ const job=parseLinkedInPaste('Job title: Design Intern\nCompany name: Example Studio\nLocation: Delhi\nWork mode: Remote\nDuration: 3 months\nStipend: ₹8,000/month\nPay type: Stipend\nPosted date: 2026-12-20\nCompany logo URL: https://example.test/logo.png\nJob description: Help the team with design tasks.','',sample);
+ assert.equal(job.title,'Design Intern');assert.equal(job.company,'Example Studio');assert.equal(job.location,'Delhi');
+ assert.equal(job.work_mode,'Remote');assert.equal(job.duration,'3 months');assert.equal(job.stipend,'₹8,000/month');
+ assert.equal(job.pay_type,'Stipend');assert.equal(job.posted_at,'2026-12-20');assert.equal(job.logo_url,'https://example.test/logo.png');
+ assert.equal(job.job_description,'Help the team with design tasks.');
+});
+test('slug is only a draft suggestion, numeric job URLs and unstructured text do not invent metadata',()=>{
+ const {parseLinkedInPaste,linkedinSlugDetails}=pasteContext().result;
+ const slug='https://in.linkedin.com/jobs/view/social-media-marketing-intern-at-snapdeal-4493491457/';
+ const draft=linkedinSlugDetails(slug);assert.equal(draft.title,'Social Media Marketing Intern');assert.equal(draft.company,'Snapdeal');
+ assert.equal(linkedinSlugDetails(sample).title,undefined);
+ assert.equal(linkedinSlugDetails('https://evil.test/jobs/view/intern-at-test-4493491457').company,undefined);
+ const data=parseLinkedInPaste('A role involving writing and editing.','',sample);
+ assert.equal(data.title,undefined);assert.equal(data.company,undefined);assert.equal(data.stipend,undefined);
+ assert.equal(data.job_description,'A role involving writing and editing.');
+});
+test('rich clipboard picks only a matching company logo; unsafe and unrelated images are ignored',()=>{
+ const {parseLinkedInPaste}=pasteContext().result;
+ const pasted='Title: Intern\nCompany: Example Studio\nJob description: Original summary.';
+ const html='<img alt="Recruiter portrait" src="https://example.test/person.png"><img alt="Other company logo" src="https://example.test/other.png"><img alt="Example Studio logo" src="https://example.test/logo.png?a=1&amp;b=2">';
+ assert.equal(parseLinkedInPaste(pasted,html,sample).logo_url,'https://example.test/logo.png?a=1&b=2');
+ assert.equal(parseLinkedInPaste(pasted,'<img alt="Example Studio logo" src="javascript:alert(1)">',sample).logo_url,undefined);
+ assert.equal(parseLinkedInPaste(pasted,'<img alt="Other company logo" src="https://example.test/other.png">',sample).logo_url,undefined);
+ assert.equal(parseLinkedInPaste('Company: Example Studio\nLogo URL: data:image/svg+xml,evil\nJob description: Summary.','',sample).logo_url,undefined);
+});
+test('smart paste produces editable draft without a provider, rejects duplicate and invalid URLs',()=>{
+ const link={value:sample},paste={value:'Title: Intern\nCompany: Example Studio\nJob description: Original summary.'},feedback={textContent:''},preview={hidden:true,innerHTML:''};
+ const context=pasteContext({A:{o:[]},$:s=>({'#linkedin-url':link,'#linkedin-paste':paste,'#linkedin-feedback':feedback,'#linkedin-preview':preview})[s]});
+ const {smartPasteLinkedIn,linkedinAdminMarkup}=context.result;
+ assert.match(linkedinAdminMarkup(),/Autofill details/);
+ smartPasteLinkedIn();assert.equal(preview.hidden,false);assert.match(preview.innerHTML,/value="Example Studio"/);assert.match(preview.innerHTML,/Original summary\./);
+ assert.match(feedback.textContent,/review before publishing/);
+ context.A.o.push({id:'existing-job',linkedin_job_id:'4493491457'});smartPasteLinkedIn();assert.match(feedback.textContent,/already listed/);
+ link.value='https://example.test/jobs/view/4493491457/';smartPasteLinkedIn();assert.match(feedback.textContent,/full HTTPS LinkedIn/);
+});
