@@ -1,3 +1,4 @@
+const {careerJob,getCareer}=require('../lib/career-source.js');
 // Server-side import adapter for an authorized/licensed job-data endpoint.
 // It never sends student data or Supabase credentials to the provider.
 const DEFAULT_SUPABASE_URL='https://eyfvjclwqtkjclxmsvhh.supabase.co';
@@ -56,9 +57,10 @@ async function handle(event,cfg=config(),request=fetch){
  if(!/^Bearer [A-Za-z0-9._-]+$/.test(authorization)||authorization.length>12000)return reply(401,{error:'Log in as an administrator.'});
  if(!cfg.supabaseKey)return reply(503,{error:'Automatic import is not configured yet. Enter the details manually.'});
  let body;
- try{if(typeof event.body!=='string'||event.body.length>2500||event.isBase64Encoded)throw new Error();body=JSON.parse(event.body);}catch{return reply(400,{error:'Invalid request.'});}
- const job=linkedinJob(body?.url);
- if(!job)return reply(400,{error:'Use a full HTTPS LinkedIn job listing URL.'});
+ try{if(typeof event.body!=='string'||event.body.length>4500||event.isBase64Encoded)throw new Error();body=JSON.parse(event.body);}catch{return reply(400,{error:'Invalid request.'});}
+ const job=linkedinJob(body?.url),career=careerJob(body?.career_url||body?.url);
+ if(!job&&!career)return reply(400,{error:'Use a full HTTPS LinkedIn, Greenhouse or SmartRecruiters job listing URL.'});
+ if(body?.career_url&&(!job||!career))return reply(400,{error:'Use a supported employer career URL.'});
  const authHeaders={apikey:cfg.supabaseKey,Authorization:authorization,'Content-Type':'application/json'};
  try{
   // The Auth service validates the token; the database role is checked by is_admin()
@@ -68,6 +70,11 @@ async function handle(event,cfg=config(),request=fetch){
   if(!user.ok)return reply(401,{error:'Log in as an administrator.'});
   const role=await request(base+'/rest/v1/rpc/is_admin',{method:'POST',headers:authHeaders,body:'{}',redirect:'error',signal:AbortSignal.timeout(5000)});
   if(!role.ok||await role.json()!==true)return reply(403,{error:'Only administrators can import listings.'});
+  if(career){
+   const result=await getCareer(career,request);
+   if(result.status!==200)return reply(result.status,{error:result.error});
+   return reply(200,{job:{...result.details,linkedin_job_id:job?.id||null},source:'employer'});
+  }
   if(cfg.jobsPipeKey){
    // The free plan has a hard quota. Exactly one ID lookup, no broad queries,
    // no retries or scraping. The key and user token never leave their own services.
@@ -75,7 +82,7 @@ async function handle(event,cfg=config(),request=fetch){
     method:'POST',headers:{Authorization:'Bearer '+cfg.jobsPipeKey,'Content-Type':'application/json','Accept':'application/json'},
     body:JSON.stringify({job_ids:[job.id],source_or:['linkedin'],limit:1}),
     redirect:'error',signal:AbortSignal.timeout(10000)});
-   if(response.status===402||response.status===429)return reply(429,{error:'Job provider limit reached. Try again after the free quota resets.'});
+   if(response.status===402||response.status===429)return reply(429,{error:'Job provider limit reached. Check the provider quota before retrying.'});
    if(response.status===401||response.status===403)return reply(503,{error:'Job provider connection needs attention. Contact the SkillZea administrator.'});
    if(!response.ok)return reply(502,{error:'Job provider could not complete the lookup. Try again later.'});
    const raw=await response.text();
@@ -87,7 +94,7 @@ async function handle(event,cfg=config(),request=fetch){
    }catch{return reply(502,{error:'The provider did not return a complete matching description. No listing has been imported.'});}
   }
   const endpoint=httpsUrl(cfg.providerUrl);
-  if(!endpoint||!cfg.providerKey)return reply(503,{error:'An authorized LinkedIn job-data source has not been connected. Enter details manually for now.'});
+  if(!endpoint||!cfg.providerKey)return reply(503,{error:'LinkedIn ID lookup is unavailable. Paste the matching employer career link below to import its details free, or use Smart Paste.'});
   // Fixed server-configured endpoint; the supplied URL is only JSON data, never a fetch target.
   const response=await request(endpoint,{method:'POST',headers:{Authorization:'Bearer '+cfg.providerKey,'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({url:job.url,linkedin_job_id:job.id}),redirect:'error',signal:AbortSignal.timeout(7000)});
   if(!response.ok)return reply(response.status===404||response.status===410?404:502,{error:'The source could not retrieve this job. It may be expired or restricted; enter details manually.'});

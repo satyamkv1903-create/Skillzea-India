@@ -7,7 +7,7 @@ company, role, verified available facts and full JD. Students view the JD before
 opening the original LinkedIn listing; they do not submit a CV to SkillZea and
 no application status is fabricated.
 
-## Configure a JobsPipe connection (free tier candidate)
+## Optional JobsPipe connection (one-time credits, not a recurring free tier)
 
 JobsPipe documents a source-ID lookup and use in job boards that send applicants
 to the original posting. Review the current free-plan terms, quotas and any
@@ -74,3 +74,30 @@ is published until reviewed.
 4. `node --test linkedin-import.test.cjs` tests canonical URL validation,
    provider data normalization, authorization, failure handling, duplicate
    protection contract, external JD flow and frontend integration.
+
+## SkillZea-owned employer importer (no third-party subscription)
+
+Paste a public Greenhouse job URL (boards.greenhouse.io or job-boards.greenhouse.io)
+or SmartRecruiters job URL (jobs.smartrecruiters.com or careers.smartrecruiters.com).
+The admin-only Netlify function uses documented fixed public posting APIs with
+exact posting ID checks, request timeouts, size limits and no credential
+forwarding. Company name, title, available location/date and full readable JD
+are fetched; logo is included only if the provider gives an explicit company
+logo URL. Unknown pay/duration/branding is left blank. No claim that API
+availability grants redistribution rights: review employer permissions before
+publishing.
+
+For a LinkedIn application destination, paste the LinkedIn URL first, then the
+matching employer posting URL. Confirm that the roles match and that SkillZea
+may publish the content. Students will see the employer-sourced description
+and the original LinkedIn application link. A numeric-only LinkedIn URL cannot
+be resolved from an employer API without a verified source mapping/authorized
+LinkedIn index. Direct employer URLs use Apply on employer site.
+
+Before releasing the UI, apply CAREER_IMPORT_MIGRATION.sql (record the migration
+in Supabase history), then verify the existing opportunities and application
+policies. Test preview using real public postings without publishing test jobs.
+Unit checks: node --test *.test.cjs.
+
+Docs: https://docs.greenhouse.io/job-board.html
+https://developers.smartrecruiters.com/docs/endpoints
