@@ -65,3 +65,19 @@
 .ghosting-status-list>div{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:15px}
 .ghosting-status-list p{font-size:13px;margin:7px 0 0;line-height:1.4}
 @media(max-width:700px){.anti-ghosting{grid-template-columns:1fr;padding:32px 0;gap:20px}.status-actions{min-width:120px}.student-application>.g{min-width:145px}.applied-indicator{align-items:flex-start}}
+
+/* Source-aware opportunities: SkillZea's teal / ink palette, compact mobile cards. */
+.li-import-panel{background:linear-gradient(150deg,#eafffb 0,#fff 70%);border:1px solid #bbdfdb}
+.li-import-heading,.li-card-top,.li-card-foot,.li-link-input,.li-preview-banner{display:flex;align-items:center;gap:12px}
+.li-import-heading{margin-bottom:18px}.li-import-heading h3{margin:0 0 4px}.li-import-heading p{margin:0;color:#466164}
+.li-import-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:#0c6563;color:#fff;flex-shrink:0}.li-import-icon .ic{width:25px;height:25px}
+.li-link-form label{display:block;font-weight:600}.li-link-input input{flex:1;min-width:0;margin:0}.li-link-input .btn{white-space:nowrap}
+.li-import-help{display:flex;justify-content:space-between;gap:12px;align-items:start;flex-wrap:wrap;margin-top:10px}.li-import-help p{color:#466164;font-size:13px;margin:0;flex:1;min-width:200px}
+.li-preview{border-top:1px solid var(--bd);margin-top:20px;padding-top:20px}.li-preview-banner,.li-full{grid-column:1/-1}.li-preview-banner{justify-content:space-between}.li-preview-banner a{font-size:13px;color:#08736d}.li-preview textarea{width:100%;resize:vertical}
+.li-company-logo{width:54px;height:54px;min-width:54px;display:grid;place-items:center;background:#eef6f6;border:1px solid #dceae9;border-radius:15px;overflow:hidden;font-weight:800;color:#145a5a;font-size:23px}.li-company-logo img{width:100%;height:100%;object-fit:contain}.li-company-logo [hidden]{display:none!important}
+.li-feed{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}.li-feed>.row,.li-feed>p{grid-column:1/-1}
+.li-opportunity-card{border:1px solid #d7e8e6;background:#fff;box-shadow:0 5px 18px #0d2a2f0a;border-radius:19px;padding:17px;display:flex;flex-direction:column;gap:14px;min-width:0}.li-card-name{flex:1;min-width:0;overflow-wrap:anywhere}.li-card-name b{display:block;line-height:1.3;font-size:17px}.li-new{align-self:flex-start;background:#d9f6e9;color:#116548;padding:4px 8px;border-radius:8px;font-size:11px;font-weight:700}
+.li-facts{display:flex;flex-wrap:wrap;gap:6px}.li-facts span{font-size:12px;font-weight:600;color:#365c60;background:#f1f7f7;border-radius:8px;padding:5px 9px;overflow-wrap:anywhere}
+.li-card-foot{justify-content:space-between;margin-top:auto;padding-top:12px;border-top:1px solid #e4efee;flex-wrap:wrap}.li-source{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#426568;font-weight:600}.li-source .ic{width:16px;height:16px}.li-card-foot .btn{margin-left:auto}
+.li-detail-dialog{max-width:min(680px,calc(100vw - 24px));width:100%}.li-details{display:flex;flex-direction:column;gap:16px}.li-details h3{margin:4px 0 0}.li-jd{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;color:#284649;font-size:15px}.li-apply-actions{padding-top:16px;border-top:1px solid var(--bd)}.li-apply-actions p{font-size:13px;line-height:1.5}.li-apply{background:#0a66c2!important;color:#fff!important;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+@media(max-width:600px){.li-link-input{align-items:stretch;flex-direction:column}.li-link-input .btn,.li-apply{width:100%}.li-preview-banner{align-items:start;flex-direction:column}.li-opportunity-card{padding:14px}.li-feed{grid-template-columns:1fr}}

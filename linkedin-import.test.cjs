@@ -1,0 +1,94 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const {handle,linkedinJob,normalizeDetails}=require('./netlify/functions/linkedin-import.js');
+const sample='https://www.linkedin.com/jobs/view/4493491457/';
+const job=linkedinJob(sample);
+const fixture={linkedin_job_id:'4493491457',title:'Social Media Marketing Intern',company:'Snapdeal',location:'Gurugram, Haryana, India',job_description:'Support content planning, social media campaigns, and analytics; suitable for students with an interest in marketing.',logo_url:'https://example.test/logo.png'};
+const cfg={supabaseUrl:'https://project.supabase.co',supabaseKey:'public-key',providerUrl:'https://provider.example.test/job',providerKey:'private-token'};
+const event=(url=sample)=>({httpMethod:'POST',headers:{authorization:'Bearer user.jwt.signature'},body:JSON.stringify({url})});
+const response=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json'}});
+function mock({admin=true,result=fixture,providerStatus=200,login=200}={}){
+ const calls=[];
+ const fetcher=async (url,opts)=>{
+  calls.push({url,opts});
+  if(url.endsWith('/auth/v1/user'))return response({id:'user'},login);
+  if(url.endsWith('/rpc/is_admin'))return response(admin);
+  if(url===cfg.providerUrl)return response(result,providerStatus);
+  throw Error('Unexpected fetch target');
+ };
+ return {calls,fetcher};
+}
+test('URL normalized with query tracking removed; slug and regional hostname allowed',()=>{
+ assert.deepEqual(job,{id:'4493491457',url:sample});
+ assert.deepEqual(linkedinJob('https://in.linkedin.com/jobs/view/social-media-intern-at-snapdeal-4493491457/?trk=abc'),job);
+ for(const bad of ['http://linkedin.com/jobs/view/4493491457','https://linkedin.com.evil.test/jobs/view/4493491457','https://linkedin.com@evil.test/jobs/view/4493491457','https://www.linkedin.com/jobs/search?q=intern','https://www.linkedin.com:8443/jobs/view/4493491457','https://www.linkedin.com/jobs/view/4493491457/extra','javascript:alert(1)'])assert.equal(linkedinJob(bad),null,bad);
+});
+test('normalization keeps unknown facts unknown and rejects mismatched/incomplete listings',()=>{
+ const data=normalizeDetails(fixture,job);assert.equal(data.company,'Snapdeal');assert.equal(data.pay_type,'Not specified');assert.equal(data.duration,null);assert.match(data.job_description,/content planning/);
+ assert.throws(()=>normalizeDetails({...fixture,linkedin_job_id:'1111111'},job));
+ assert.throws(()=>normalizeDetails({...fixture,company:''},job));
+ assert.equal(normalizeDetails({...fixture,logo_url:'javascript:alert(1)'},job).logo_url,null);
+ assert.equal(normalizeDetails({...fixture,posted_at:'2026-02-31'},job).posted_at,null);
+});
+test('authorized admin imports matching job through fixed source; no student token sent to provider',async()=>{
+ const {fetcher,calls}=mock();
+ const r=await handle(event(),cfg,fetcher);
+ assert.equal(r.statusCode,200);assert.equal(JSON.parse(r.body).job.linkedin_job_id,job.id);
+ assert.equal(calls.length,3);assert.equal(calls[2].opts.headers.Authorization,'Bearer private-token');
+ assert.equal(JSON.parse(calls[2].opts.body).url,sample);assert.equal(calls[2].opts.redirect,'error');
+ assert.doesNotMatch(r.body,/private-token|user.jwt.signature/);
+});
+test('nonadmin, unauthenticated and malformed links never contact provider',async()=>{
+ const a=mock({admin:false});assert.equal((await handle(event(),cfg,a.fetcher)).statusCode,403);assert.equal(a.calls.length,2);
+ const b=mock({login:401});assert.equal((await handle(event(),cfg,b.fetcher)).statusCode,401);assert.equal(b.calls.length,1);
+ const c=mock();assert.equal((await handle({...event(),headers:{}},cfg,c.fetcher)).statusCode,401);
+ assert.equal((await handle(event('https://evil.test'),cfg,c.fetcher)).statusCode,400);assert.equal(c.calls.length,0);
+});
+test('missing provider, expired posting and invalid provider payload are explicit',async()=>{
+ const a=mock();assert.equal((await handle(event(),{...cfg,providerKey:''},a.fetcher)).statusCode,503);assert.equal(a.calls.length,2);
+ const b=mock({providerStatus:410});assert.equal((await handle(event(),cfg,b.fetcher)).statusCode,404);
+ const c=mock({result:{...fixture,linkedin_job_id:'2222222'}});assert.equal((await handle(event(),cfg,c.fetcher)).statusCode,502);
+});
+test('student preview escapes JD, contains the exact original link and never records a native application',()=>{
+ let captured={};
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const context=vm.createContext({URL,Date,esc,ini:()=> 'S',ic:()=>'',registrationDialog:(title,html)=>{captured={title,html};return {classList:{add(){}}}},toast:()=>{}});
+ vm.runInContext(fs.readFileSync('linkedin-opportunities.js','utf8')+'\nresult={linkedinJob,isLinkedInOpportunity,linkedinCard,openLinkedInJD}',context);
+ const {linkedinJob:clientJob,openLinkedInJD,linkedinCard}=context.result;
+ assert.equal(clientJob(sample).id,job.id);assert.equal(clientJob('https://evil.test/jobs/view/4493491457'),null);
+ const data={...fixture,id:'b123',source:'linkedin',apply_link:sample,job_description:'<img onerror=alert(1)>\nJD text',logo_url:'javascript:alert(1)'};
+ assert.match(linkedinCard(data),/LinkedIn listing/);
+ openLinkedInJD(data);
+ assert.match(captured.html,/&lt;img onerror=alert\(1\)&gt;/);
+ assert.match(captured.html,/Apply through LinkedIn/);
+ assert.match(captured.html,/https:\/\/www\.linkedin\.com\/jobs\/view\/4493491457\//);
+ assert.doesNotMatch(captured.html,/name="cv"|Submit application|javascript:alert/);
+});
+test('app preserves old apply path while branching to JD for LinkedIn; migration prevents duplicates and false submissions',()=>{
+ const app=fs.readFileSync('app.js','utf8'),html=fs.readFileSync('index.html','utf8'),migration=fs.readFileSync('supabase/migrations/20261221170200_linkedin_opportunities.sql','utf8');
+ assert.match(app,/if\(isLinkedInOpportunity\(opportunity\)\)return openLinkedInJD\(opportunity\)/);
+ assert.match(app,/sb\.from\('applications'\)\.insert/);
+ assert.match(app,/linkedinAdminMarkup\(\)/);assert.ok(html.indexOf('/linkedin-opportunities.js')<html.indexOf('/student-dashboard.js'));
+ assert.match(migration,/unique index[\s\S]+linkedin_job_id/);assert.match(migration,/o\.source <> 'linkedin'/);
+});
+test('manual fallback can publish an exact canonical LinkedIn listing without provider or false application record',async()=>{
+ const saved=[],messages=[];const linkInput={value:sample};const preview={hidden:true,innerHTML:''},feedback={textContent:''};
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const context=vm.createContext({URL,Date,esc,ini:s=>String(s||'?')[0],ic:()=>'',me:{role:'admin'},A:{o:[]},
+  $:s=>({'#linkedin-url':linkInput,'#linkedin-preview':preview,'#linkedin-feedback':feedback})[s],
+  toast:m=>messages.push(m),adminView:async()=>{},
+  sb:{from:table=>{assert.equal(table,'opportunities');return {insert:async data=>{saved.push(data);return {error:null}}}}}});
+ vm.runInContext(fs.readFileSync('linkedin-opportunities.js','utf8')+'\nresult={manualLinkedIn,publishLinkedIn}',context);
+ context.result.manualLinkedIn();
+ assert.equal(preview.hidden,false);assert.match(preview.innerHTML,/Review and publish/);
+ assert.match(preview.innerHTML,/name="job_description"/);
+ const vals={title:'Intern',company:'Example Company',logo_url:'',location:'',duration:'',pay_type:'Not specified',work_mode:'',stipend:'',posted_at:'',job_description:'Original summary'};
+ const status={textContent:''},button={disabled:false};
+ const form={dataset:{jobId:job.id,editId:''},elements:Object.fromEntries(Object.entries(vals).map(([k,v])=>[k,{value:v}])),isConnected:true,querySelector:s=>s.includes('feedback')?status:button};
+ await context.result.publishLinkedIn(form);
+ assert.equal(saved.length,1);assert.equal(saved[0].source,'linkedin');assert.equal(saved[0].application_question,null);assert.equal(saved[0].apply_link,sample);assert.equal(saved[0].job_description,'Original summary');
+ assert.equal(saved[0].duration,null);assert.equal(button.disabled,false);
+ context.A.o.push({...saved[0],id:'test-id'});
+ await context.result.publishLinkedIn(form);assert.equal(saved.length,1);assert.match(status.textContent,/already exists/);
+ linkInput.value='https://www.linkedin.com/jobs/view/1234567/';
+ await context.result.publishLinkedIn(form);assert.equal(saved.length,1);assert.match(status.textContent,/URL changed/);
+});
