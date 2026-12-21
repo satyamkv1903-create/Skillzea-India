@@ -124,10 +124,10 @@ function openLinkedInJD(item){
  dialog.classList.add('li-detail-dialog');
 }
 function linkedinAdminMarkup(){return `<section class="sec li-import-panel">
- <div class="li-import-heading"><span class="li-import-icon">${ic('linkedin')}</span><div><h3>Import from LinkedIn</h3><p>Paste a job URL. Review the listing before it goes live.</p></div></div>
+ <div class="li-import-heading"><span class="li-import-icon">${ic('linkedin')}</span><div><h3>Import from LinkedIn</h3><p>Paste a job URL to fetch the listing automatically. Review before publishing.</p></div></div>
  <form id="linkedin-link-form" class="li-link-form" onsubmit="event.preventDefault();previewLinkedIn(this)">
-  <label for="linkedin-url">LinkedIn internship URL</label><div class="li-link-input"><input id="linkedin-url" name="url" type="url" oninput="updateLinkedInOriginal(this)" required maxlength="2000" placeholder="https://www.linkedin.com/jobs/view/…" autocomplete="off"><button class="btn" type="submit">Fetch details</button></div>
-  <div class="li-import-help"><p id="linkedin-feedback" role="status" aria-live="polite">Fetch from a connected source, or use Smart Paste without an API.</p><button class="text-button" type="button" onclick="manualLinkedIn()">Enter details manually</button></div>
+  <label for="linkedin-url">LinkedIn internship URL</label><div class="li-link-input"><input id="linkedin-url" name="url" type="url" oninput="onLinkedInUrlInput(this,event)" required maxlength="2000" placeholder="https://www.linkedin.com/jobs/view/…" autocomplete="off"><button class="btn" type="submit">Fetch details</button></div>
+  <div class="li-import-help"><p id="linkedin-feedback" role="status" aria-live="polite">Paste a LinkedIn job link to start. Fetch details is also available to retry.</p><button class="text-button" type="button" onclick="manualLinkedIn()">Enter details manually</button></div>
  </form>
  <div class="li-smart-paste">
   <div class="li-smart-heading"><div><strong>Smart Paste</strong><p>Copy the job details you can share from the original listing or employer and paste them once. We’ll fill the fields for you.</p></div><a id="linkedin-original-link" class="text-button" target="_blank" rel="noopener noreferrer" hidden>Open original listing ↗</a></div>
@@ -137,10 +137,22 @@ function linkedinAdminMarkup(){return `<section class="sec li-import-panel">
  </div><div id="linkedin-preview" hidden></div>
  </section>`;}
 let linkedinPreviewRequest=0;
+let linkedinAutoFetchTimer;
 let linkedinClipboard={html:'',text:''};
 function updateLinkedInOriginal(input){
  const link=$('#linkedin-original-link'),job=linkedinJob(input.value);
  if(link){link.hidden=!job;if(job)link.href=job.url;else link.removeAttribute('href');}
+}
+function onLinkedInUrlInput(input,event){
+ updateLinkedInOriginal(input);
+ clearTimeout(linkedinAutoFetchTimer);
+ // Only initiate an automatic request for a completed paste. Typing remains
+ // explicit, to avoid charging credits for partial IDs as the admin types.
+ if(event?.inputType!=='insertFromPaste'||!linkedinJob(input.value))return;
+ const form=input.form,job=linkedinJob(input.value);
+ linkedinAutoFetchTimer=setTimeout(()=>{
+  if(form?.isConnected&&linkedinJob(input.value)?.id===job.id)previewLinkedIn(form);
+ },300);
 }
 function captureLinkedInPaste(event){
  linkedinClipboard={html:event.clipboardData?.getData('text/html')||'',text:event.clipboardData?.getData('text/plain')||''};
@@ -195,6 +207,7 @@ function manualLinkedIn(){
  ++linkedinPreviewRequest;feedback.textContent='Enter the details below. You can open the original listing for reference.';renderLinkedInPreview(job,linkedinSlugDetails($('#linkedin-url')?.value));
 }
 async function previewLinkedIn(form){
+ clearTimeout(linkedinAutoFetchTimer);
  const feedback=$('#linkedin-feedback'),job=linkedinJob(form.elements.url.value),button=form.querySelector('[type=submit]'),preview=$('#linkedin-preview');
  const request=++linkedinPreviewRequest;preview.hidden=true;preview.replaceChildren();
  if(!job){feedback.textContent='Use a full HTTPS LinkedIn job listing URL.';return;}
@@ -202,15 +215,15 @@ async function previewLinkedIn(form){
  button.disabled=true;button.textContent='Fetching…';feedback.textContent='Checking job details…';
  try{
   const {data,error}=await sb.auth.getSession();if(error||!data.session?.access_token)throw new Error('Please log in again.');
-  const response=await fetch('/.netlify/functions/linkedin-import',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+data.session.access_token},body:JSON.stringify({url:job.url}),signal:AbortSignal.timeout(18000)});
+  const response=await fetch('/.netlify/functions/linkedin-import',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+data.session.access_token},body:JSON.stringify({url:job.url}),signal:AbortSignal.timeout(23000)});
   const result=await response.json().catch(()=>({error:'Fetch is currently unavailable. Enter details manually.'}));
-  if(!response.ok)throw new Error(result.error||'Import unavailable. Enter details manually.');
+  if(!response.ok){const failure=new Error(result.error||'Import currently unavailable.');failure.importStatus=response.status;throw failure;}
   if(request!==linkedinPreviewRequest||!form.isConnected||linkedinJob(form.elements.url.value)?.id!==job.id)return;
   if(!result.job||String(result.job.linkedin_job_id)!==job.id)throw new Error('The returned listing does not match this URL.');
   feedback.textContent='Details fetched. Check any missing fields and publish when ready.';renderLinkedInPreview(job,result.job);
  }catch(error){
   if(request!==linkedinPreviewRequest||!form.isConnected||linkedinJob(form.elements.url.value)?.id!==job.id)return;
-  feedback.textContent='Automatic fetch unavailable. Use Smart Paste below, or complete the draft manually.';
+  feedback.textContent=error.importStatus?error.message:'Automatic fetch is temporarily unavailable. Try again.';
   renderLinkedInPreview(job,linkedinSlugDetails(form.elements.url.value));
  }finally{if(form.isConnected){button.disabled=false;button.textContent='Fetch details';}}
 }
