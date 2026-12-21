@@ -94,7 +94,7 @@ and the original LinkedIn application link. A numeric-only LinkedIn URL cannot
 be resolved from an employer API without a verified source mapping/authorized
 LinkedIn index. Direct employer URLs use Apply on employer site.
 
-Before releasing the UI, apply CAREER_IMPORT_MIGRATION.sql (record the migration
+Before releasing the UI, apply supabase/migrations/20261221175224_career_source_external_opportunities.sql (record the migration
 in Supabase history), then verify the existing opportunities and application
 policies. Test preview using real public postings without publishing test jobs.
 Unit checks: node --test *.test.cjs.
