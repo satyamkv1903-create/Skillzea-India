@@ -176,13 +176,13 @@ test('JobsPipe API uses a single documented source ID lookup, forwards no admin 
  assert.equal((await handle(event(),{...cfg,jobsPipeKey:'jp_live_test'},empty)).statusCode,404);
  const admin=mock({admin:false});assert.equal((await handle(event(),{...cfg,jobsPipeKey:'jp_live_test'},admin.fetcher)).statusCode,403);assert.equal(admin.calls.length,2);
 });
-test('paste triggers exact URL fetch without a button click; typing and malformed URLs never trigger',()=>{
+test('complete URL triggers debounced automatic fetch; malformed and replaced URLs never trigger',()=>{
  const timers=[];let errors=0;
  const context=vm.createContext({URL,Date,esc:s=>String(s??''),ini:()=>'',ic:()=>'',A:{o:[]},$:()=>null,
  clearTimeout(){},setTimeout:fn=>{timers.push(fn);return timers.length}});
  vm.runInContext(fs.readFileSync('linkedin-opportunities.js','utf8')+'\npreviewLinkedIn=form=>form.test++; result={onLinkedInUrlInput}',context);
  const form={isConnected:true,test:0},input={form,value:sample};
- context.result.onLinkedInUrlInput(input,{inputType:'insertText'});assert.equal(timers.length,0);
+ context.result.onLinkedInUrlInput(input,{inputType:'insertText'});assert.equal(timers.length,1);timers.pop()();assert.equal(form.test,1);form.test=0;
  context.result.onLinkedInUrlInput(input,{inputType:'insertFromPaste'});assert.equal(timers.length,1);timers.pop()();assert.equal(form.test,1);
  input.value='https://evil.test/jobs/view/4493491457';context.result.onLinkedInUrlInput(input,{inputType:'insertFromPaste'});assert.equal(timers.length,0);
  input.value=sample;context.result.onLinkedInUrlInput(input,{inputType:'insertFromPaste'});input.value='https://www.linkedin.com/jobs/view/1234567/';timers.pop()();assert.equal(form.test,1);

@@ -165,6 +165,7 @@ function linkedinAdminMarkup(){return `<section class="sec li-import-panel">
  </section>`;}
 let linkedinPreviewRequest=0;
 let linkedinAutoFetchTimer;
+let careerAutoFetchTimer;
 let linkedinClipboard={html:'',text:''};
 function updateLinkedInOriginal(input){
  const link=$('#linkedin-original-link'),job=externalJob(input.value);
@@ -176,23 +177,28 @@ function onLinkedInUrlInput(input,event){
  updateLinkedInOriginal(input);
  ++linkedinPreviewRequest;
  const old=$('#linkedin-preview');if(old){old.hidden=true;old.replaceChildren();}
+ const feedbackBefore=$('#linkedin-feedback');if(feedbackBefore)feedbackBefore.textContent='Paste a supported job link to start.';
  const secondary=$('#career-source-url');if(secondary)secondary.value='';
  const btn=input.form?.querySelector?.('[type=submit]');if(btn){btn.disabled=false;btn.textContent='Fetch details';}
- clearTimeout(linkedinAutoFetchTimer);
- // Only initiate an automatic request for a completed paste. Typing remains
- // explicit, to avoid charging credits for partial IDs as the admin types.
- if(event?.inputType!=='insertFromPaste'||!externalJob(input.value))return;
+ clearTimeout(linkedinAutoFetchTimer);clearTimeout(careerAutoFetchTimer);
+ // Debounce completed URLs for paste, autofill and keyboard entry. Some
+ // browsers report paste as insertText; never require a particular inputType.
+ const jobCandidate=externalJob(input.value);
+ if(!jobCandidate)return;
+ const feedback=$('#linkedin-feedback');if(feedback)feedback.textContent='Checking listing link…';
  const form=input.form,job=externalJob(input.value);
  linkedinAutoFetchTimer=setTimeout(()=>{
   if(form?.isConnected&&externalJob(input.value)?.id===job.id)previewLinkedIn(form);
- },300);
+ },event?.inputType==='insertFromPaste'?300:850);
 }
 function onCareerSourceInput(input,event){
  ++linkedinPreviewRequest;
  const old=$('#linkedin-preview');if(old){old.hidden=true;old.replaceChildren();}
- if(event?.inputType==='insertFromPaste'&&careerJob(input.value))fetchCareerSource();
+ const button=$('#linkedin-link-form')?.querySelector('[type=submit]');if(button){button.disabled=false;button.textContent='Fetch details';}
+ clearTimeout(careerAutoFetchTimer);
+ const career=careerJob(input.value);if(career)careerAutoFetchTimer=setTimeout(()=>{if(input.isConnected&&careerJob(input.value)?.url===career.url)fetchCareerSource();},event?.inputType==='insertFromPaste'?300:850);
 }
-function fetchCareerSource(){const form=$('#linkedin-link-form'),value=$('#career-source-url')?.value,feedback=$('#linkedin-feedback');if(!form||!linkedinJob(form.elements.url.value)||!careerJob(value)){if(feedback)feedback.textContent='Enter both the LinkedIn job and supported matching employer job link.';return;}previewLinkedIn(form,value);}
+function fetchCareerSource(){clearTimeout(careerAutoFetchTimer);const form=$('#linkedin-link-form'),value=$('#career-source-url')?.value,feedback=$('#linkedin-feedback');if(!form||!linkedinJob(form.elements.url.value)||!careerJob(value)){if(feedback)feedback.textContent='Enter both the LinkedIn job and supported matching employer job link.';return;}previewLinkedIn(form,value);}
 function captureLinkedInPaste(event){
  linkedinClipboard={html:event.clipboardData?.getData('text/html')||'',text:event.clipboardData?.getData('text/plain')||''};
 }

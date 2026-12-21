@@ -49,3 +49,19 @@ test('Student sees JD then external employer apply, no CV or fake application',(
  ctx.result.openLinkedInJD(item);assert.match(html,/Review role/);assert.match(html,/Apply on employer site/);assert.match(html,/Employer description source/);assert.doesNotMatch(html,/name="cv"|Submit application/);
  ctx.result.openLinkedInJD({...item,source:'linkedin',apply_link:linkedin});assert.match(html,/Apply through LinkedIn/);assert.ok(html.includes(linkedin));
 });
+test('Employer draft requires explicit permission and stores exact source; LinkedIn destination stays exact',async()=>{
+ const saved=[],preview={hidden:true,innerHTML:''},input={value:career},status={textContent:''},button={disabled:false};
+ const ctx=vm.createContext({URL,Date,esc:s=>String(s??''),ini:()=>'',ic:()=>'',me:{role:'admin'},A:{o:[]},
+  $:s=>({'#linkedin-preview':preview,'#linkedin-url':input})[s],toast(){},adminView(){},sb:{from:()=>({insert:async v=>{saved.push(v);return {error:null}}})}});
+ vm.runInContext(fs.readFileSync('linkedin-opportunities.js','utf8')+'\nresult={externalJob,renderLinkedInPreview,publishLinkedIn}',ctx);
+ const data=normalizeCareer(gh,careerJob(career));
+ const job=ctx.result.externalJob(career);
+ ctx.result.renderLinkedInPreview(job,data);
+ assert.match(preview.innerHTML,/source_confirm/);assert.match(preview.innerHTML,/Publish employer opportunity/);
+ const fields={title:'Intern',company:'Example Employer',job_description:'Example',logo_url:'',location:'India',duration:'',work_mode:'',pay_type:'Not specified',stipend:'',posted_at:''};
+ const elements=Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,{value:v}]));elements.source_confirm={checked:false};
+ const form={dataset:{jobId:job.id,sourceUrl:career,editId:''},elements,isConnected:true,querySelector:s=>s.includes('feedback')?status:button};
+ await ctx.result.publishLinkedIn(form);assert.equal(saved.length,0);assert.match(status.textContent,/Confirm permission/);
+ elements.source_confirm.checked=true;await ctx.result.publishLinkedIn(form);assert.equal(saved.length,1);assert.equal(saved[0].source,'employer');assert.equal(saved[0].apply_link,career);assert.equal(saved[0].linkedin_job_id,null);
+ input.value=linkedin;form.dataset.jobId='4493491457';await ctx.result.publishLinkedIn(form);assert.equal(saved.length,2);assert.equal(saved[1].source,'linkedin');assert.equal(saved[1].apply_link,linkedin);assert.equal(saved[1].source_url,career);
+});
