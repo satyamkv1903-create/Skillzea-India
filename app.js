@@ -132,7 +132,7 @@ async function studentView(){
   <div class=hero><div><h1>Hey ${nm},<br>Keep going!</h1><p>Every course, every step, brings you closer to your bigger dreams.</p></div><div class=hart><span class=hw>Learn<br>Grow<br>Achieve</span>${art('#4ee6e0',230)}</div></div>
   <div class=sec id=mine>${hd('book','My Enrolled Batches')}<div class=cards>${D.enr.map(enrCard).join('')||'<p class=mut>You are not enrolled in a batch yet. Check upcoming batches below.</p>'}</div></div>
   <div class=sec id=batches>${hd('rocket','Upcoming Batches')}<div class=cards id=bl>${upcomingBatches(D.batches).map(batch=>batchCard(batch)).join('')||'<p class=mut>No batch announced yet. Check back soon!</p>'}</div>${archivedRegistrationBatches(D).length?`<h3>Previous registrations</h3><div class=cards>${archivedRegistrationBatches(D).map(batch=>batchCard(batch)).join('')}</div>`:''}</div>
-  <div class=sec id=opps>${hd('briefcase','Internships & Opportunities')}<div class=tabs>${['All','Paid','Stipend','Unpaid'].map(x=>`<button class="${x==='All'?'on':''}" onclick="setF('${x}',this)">${x}</button>`).join('')}</div><div id=ol>${oppList()}</div></div>
+  <div class=sec id=opps>${hd('briefcase','Internships & Opportunities')}<div class=tabs>${['All','LinkedIn','Paid','Stipend','Unpaid','Not specified'].map(x=>`<button class="${x==='All'?'on':''}" onclick="setF('${x}',this)">${x}</button>`).join('')}</div><div class="li-feed" id=ol>${oppList()}</div></div>
  </div><div>
   <div class=stats style="grid-template-columns:repeat(3,1fr);margin-bottom:18px">${stat(studentUrl('batches'),'book',D.enr.length,'Enrolled Batches')}${stat(studentUrl('certificates'),'award',D.certs.length,'Certificates Earned')}${stat(studentUrl('applications'),'briefcase',D.apps.length,'Applied Internships')}</div>
   <div class=sec id=certs>${hd('award','My Certificates')}<div class=cgrid>${D.certs.map(c=>`<div class=cert><div class=top><div class=ci>${ic('award')}</div><div><b>${esc(c.title)}</b><br><small class=mut>Issued on ${new Date(c.issued_on).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</small></div></div><button class="btn dk sm" onclick="classroom.certificate('${c.id}')" ${c.pdf_path?'':'disabled'}>${c.pdf_path?'Download PDF':'PDF pending'}</button></div>`).join('')||'<p class=mut style="grid-column:1/-1">Certificates approved and issued by SkillZea will appear here.</p>'}</div></div>
@@ -190,7 +190,7 @@ const batchCard = (batch, actions) => {
   <div class="action-row">${actions ?? register}</div></article>`;
 };
 const alreadyApplied = opportunity => D.apps.some(app => app.opportunity_id===opportunity.id && (!opportunity.application_question || app.application_answer != null));
-const oppRow=o=>{const app=D.apps.find(a=>a.opportunity_id===o.id&&(!o.application_question||a.application_answer!=null));const ap=!!app;return `<div class=row><div class=lg>${o.logo_url?`<img width="44" height="44" loading="lazy" class=lg alt="" src="${esc(o.logo_url)}">`:ini(o.company)}</div><div class=g><b>${esc(o.title)}</b>${(Date.now()-new Date(o.created_at))<6048e5?' <span class=pill style="background:#5eeae4">New</span>':''}<br><small class=mut>${esc(o.company)} • ${esc(o.location)}</small></div><span class=dur>${ic('cal')}${esc(o.duration)}</span><span class=pill>${esc(o.pay_type)}</span>${ap?`<div class="applied-indicator">${applicationBadge(app)}<a class="text-button" href="/dashboard/applications/" data-student-route="applications">View application</a></div>`:!o.application_question&&!webUrl(o.apply_link)?'<span class="mut">Applications unavailable</span>':`<button class="btn sm" onclick="applyOpen('${o.id}')">Apply Now ${ic('arrow')}</button>`}</div>`};
+const oppRow=o=>{if(isLinkedInOpportunity(o))return linkedinCard(o);const app=D.apps.find(a=>a.opportunity_id===o.id&&(!o.application_question||a.application_answer!=null));const ap=!!app;return `<div class=row><div class=lg>${o.logo_url?`<img width="44" height="44" loading="lazy" class=lg alt="" src="${esc(o.logo_url)}">`:ini(o.company)}</div><div class=g><b>${esc(o.title)}</b>${(Date.now()-new Date(o.created_at))<6048e5?' <span class=pill style="background:#5eeae4">New</span>':''}<br><small class=mut>${esc(o.company)} • ${esc(o.location)}</small></div><span class=dur>${ic('cal')}${esc(o.duration)}</span><span class=pill>${esc(o.pay_type)}</span>${ap?`<div class="applied-indicator">${applicationBadge(app)}<a class="text-button" href="/dashboard/applications/" data-student-route="applications">View application</a></div>`:!o.application_question&&!webUrl(o.apply_link)?'<span class="mut">Applications unavailable</span>':`<button class="btn sm" onclick="applyOpen('${o.id}')">Apply Now ${ic('arrow')}</button>`}</div>`};
 const cvRow=c=>`<div class=row data-cv-result="${c.id}"><div class=g>
  <button class="btn sm" type=button onclick="openSavedCv('${c.id}')">${esc(c.name)}</button>
  ${c.ats_score!=null?`<div class=ats-result><span class=mini-label>CV review score</span> <strong class=ats-score>${esc(c.ats_score)}/100</strong>
@@ -200,7 +200,7 @@ const cvRow=c=>`<div class=row data-cv-result="${c.id}"><div class=g>
 function openSavedCv(id){const file=D.cvs.find(c=>c.id===id);if(file)openCv(file.path)}
 
 let F='All';
-const oppList=(t='')=>{t=t.toLowerCase();const ap=alreadyApplied;return D.opps.filter(o=>(F==='All'||o.pay_type===F)&&((o.title||'')+' '+(o.company||'')).toLowerCase().includes(t)).sort((a,b)=>ap(a)-ap(b)).map(oppRow).join('')||'<p class=mut>No opportunities found.</p>'};
+const oppList=(t='')=>{t=t.toLowerCase();const ap=alreadyApplied;return D.opps.filter(o=>(F==='All'||(F==='LinkedIn'?isLinkedInOpportunity(o):o.pay_type===F))&&[o.title,o.company,o.location,o.work_mode].filter(Boolean).join(' ').toLowerCase().includes(t)).sort((a,b)=>ap(a)-ap(b)).map(oppRow).join('')||'<p class=mut>No opportunities found.</p>'};
 function setF(x,b){F=x;b.parentNode.querySelectorAll('button').forEach(y=>y.classList.remove('on'));b.classList.add('on');$('#ol').innerHTML=oppList($('.student-search input')?.value||'')}
 function find(t){t=t.toLowerCase();$('#ol').innerHTML=oppList(t);$('#bl').innerHTML=upcomingBatches(D.batches).filter(b=>((b.course_name||'')+' '+(b.mentor_name||'')).toLowerCase().includes(t)).map(batch=>batchCard(batch)).join('')}
 let cvUploadInProgress=false;
@@ -231,6 +231,7 @@ async function upCv(){
 function applyOpen(id){
  const opportunity = D.opps.find(item=>item.id===id);
  if (!opportunity || document.querySelector('.registration-dialog[open]')) return;
+ if(isLinkedInOpportunity(opportunity))return openLinkedInJD(opportunity);
  const question = opportunity.application_question;
  const destination = webUrl(opportunity.apply_link);
  if (!question && !destination) return toast('The application link is unavailable.');
@@ -419,13 +420,14 @@ async function adminView(t='ov',opportunityId=''){
  if(t==='apps'){
   B.innerHTML=`<div class=sec style="overflow:auto"><table><tr><th>Student</th><th>College</th><th>Opportunity</th><th>CV used</th><th>Response</th><th>Application status</th><th>Applied (IST)</th></tr>${A.a.map(y=>{const s=y.profiles||U(y.user_id);return `<tr><td><b>${esc(s.name)}</b><br><small class=mut>${esc(s.phone)}</small></td><td>${esc(s.college)}</td><td>${esc(y.opportunities?.title)}<br><small class=mut>${esc(y.opportunities?.company)}</small></td><td>${cvLink(y.cvs)}</td><td>${y.application_answer != null ? `<details class="application-answer"><summary>View answer</summary><p>${esc(y.application_answer)}</p></details>` : '<span class="mut">External form</span>'}</td><td>${applicationBadge(y)}${y.status_updated_at?`<br><small class='mut'>Updated ${esc(applicationDate(y.status_updated_at))}</small>`:''}</td><td>${esc(applicationDate(y.created_at))}</td></tr>`}).join('')}</table></div>`}
  if(t==='exports'){
+  const exportable=A.o.filter(item=>!isLinkedInOpportunity(item));
   B.innerHTML=`<section class="sec" aria-labelledby="applicant-export-title">
    <h3 id="applicant-export-title">Download applicants by opportunity</h3>
-   <p class="mut">Choose a listing to download a CSV you can share with that company.</p>
-   ${A.o.length ? `<form id="applicant-export-form" class="workspace-form">
+   <p class="mut">Choose a listing to download a CSV you can share with that company. LinkedIn applications are completed externally.</p>
+   ${exportable.length ? `<form id="applicant-export-form" class="workspace-form">
     <label>Company and role<select name="opportunity" required>
      <option value="">Choose a listing</option>
-     ${A.o.map(item=>`<option value="${item.id}" ${item.id===opportunityId?'selected':''}>${esc(item.company)} – ${esc(item.title)}${item.created_at ? ' · '+new Date(item.created_at).toLocaleDateString('en-IN') : ''}</option>`).join('')}
+     ${exportable.map(item=>`<option value="${item.id}" ${item.id===opportunityId?'selected':''}>${esc(item.company)} – ${esc(item.title)}${item.created_at ? ' · '+new Date(item.created_at).toLocaleDateString('en-IN') : ''}</option>`).join('')}
     </select></label>
     <div class="action-row"><button class="btn" type="submit">Download applicant CSV</button></div>
    </form><p class="mut" id="applicant-export-feedback" role="status"></p>` : '<p>No opportunities available to export.</p>'}
@@ -438,7 +440,7 @@ async function adminView(t='ov',opportunityId=''){
   if(request!==adminRequest||!B.isConnected)return;
   A.recruiters = assignments.data || [];
   if (assignments.error) toast('Could not load recruiter assignments.');
-  B.innerHTML=`<div class="sec"><h3>Add opportunity</h3><form class="workspace-form" onsubmit="event.preventDefault();addOpp(this)">
+  B.innerHTML=`${linkedinAdminMarkup()}<div class="sec"><h3>Add opportunity manually</h3><form class="workspace-form" onsubmit="event.preventDefault();addOpp(this)">
    <label>Role title<input id="ti" required></label><label>Company name<input id="co" required></label>
    <label>Location<input id="lo" placeholder="Remote or city" required></label><label>Duration<input id="du" placeholder="e.g. 3 months" required></label>
    <label>Pay type<select id="pt"><option>Paid</option><option>Stipend</option><option>Unpaid</option></select></label>
@@ -450,8 +452,8 @@ async function adminView(t='ov',opportunityId=''){
    <label class="recruiter-toggle" id="recruiter-access-field"><input type="checkbox" id="listing-recruiter-access"> Enable recruiter access after payment is confirmed</label>
    <div><button class="btn" type="submit">Publish opportunity</button></div>
   </form></div><div class="sec"><h3>Live opportunities</h3>
-   ${A.o.map(x=>`<div class="row"><div class="lg">${x.logo_url?`<img width="44" height="44" loading="lazy" class="lg" src="${esc(x.logo_url)}" alt="">`:ini(x.company)}</div><div class="g"><b>${esc(x.title)}</b><br><small class="mut">${esc(x.company)} · ${esc(x.duration)} · ${esc(x.pay_type)} · ${x.application_question?'SkillZea form':'External application'}</small>${x.application_question ? `<br><small class="mut">${A.recruiters.find(item=>item.opportunity_id===x.id)?.access_enabled ? 'Recruiter access enabled' : 'Recruiter access off'}</small>` : ''}</div>
-   <span class="pill">${(A.appsByOpportunity.get(x.id)||[]).length} applied</span><button class="btn sm" type="button" onclick="adminView('exports','${x.id}')">Export applicants</button>${x.application_question ? `<button class="btn sm" type="button" onclick="manageRecruiter('${x.id}')">Recruiter access</button>` : ''}<button class="btn sm dk" onclick="del('opportunities','${x.id}','opps')">Delete</button></div>`).join('')||'<p class="mut">None yet.</p>'}</div>`;
+   ${A.o.map(x=>`<div class="row"><div class="lg">${x.logo_url?`<img width="44" height="44" loading="lazy" class="lg" src="${esc(x.logo_url)}" alt="">`:ini(x.company)}</div><div class="g"><b>${esc(x.title)}</b><br><small class="mut">${esc(x.company)} · ${esc(x.duration)} · ${esc(x.pay_type)} · ${isLinkedInOpportunity(x)?'LinkedIn listing':x.application_question?'SkillZea form':'External application'}</small>${x.application_question ? `<br><small class="mut">${A.recruiters.find(item=>item.opportunity_id===x.id)?.access_enabled ? 'Recruiter access enabled' : 'Recruiter access off'}</small>` : ''}</div>
+   ${isLinkedInOpportunity(x)?`<span class="pill">External applications</span><button class="btn sm" type="button" onclick="editLinkedIn('${x.id}')">Edit</button>`:`<span class="pill">${(A.appsByOpportunity.get(x.id)||[]).length} applied</span><button class="btn sm" type="button" onclick="adminView('exports','${x.id}')">Export applicants</button>`}${x.application_question ? `<button class="btn sm" type="button" onclick="manageRecruiter('${x.id}')">Recruiter access</button>` : ''}<button class="btn sm dk" onclick="del('opportunities','${x.id}','opps')">Delete</button></div>`).join('')||'<p class="mut">None yet.</p>'}</div>`;
  }
  if(t==='batches'){
   B.innerHTML=`<details class="sec"><summary>Add a course</summary><form class="workspace-form" onsubmit="event.preventDefault();addBatch()">
@@ -517,7 +519,7 @@ async function exportApplicants(event){
  if (me?.role!=='admin') return;
  const form = event.currentTarget;
  const listing = A.o.find(item=>item.id===form.elements.opportunity.value);
- if (!listing) return;
+ if (!listing||isLinkedInOpportunity(listing)) return;
  const button = event.submitter;
  const feedback = $('#applicant-export-feedback');
  button.disabled = true;
@@ -581,6 +583,7 @@ async function addOpp(form){
  const native = v('application-method')==='native';
  const question = native ? v('application-question') : null;
  const link = native ? null : webUrl(v('al'));
+ if(!native&&linkedinJob(link))return toast('Use Import from LinkedIn above so students can read the JD before applying.');
  if (![v('ti'),v('co'),v('lo'),v('du'),question || link].every(Boolean)) {
   return toast('Enter the opportunity details and a valid application question or form URL.');
  }
