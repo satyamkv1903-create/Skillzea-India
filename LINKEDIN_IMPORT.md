@@ -7,7 +7,31 @@ company, role, verified available facts and full JD. Students view the JD before
 opening the original LinkedIn listing; they do not submit a CV to SkillZea and
 no application status is fabricated.
 
-## Configure live import
+## Configure a JobsPipe connection (free tier candidate)
+
+JobsPipe documents a source-ID lookup and use in job boards that send applicants
+to the original posting. Review the current free-plan terms, quotas and any
+underlying employer content rights before enabling it for production. A free
+account must be connected and the exact example tested; no API key is bundled.
+
+Set server-side Netlify Functions environment variable `JOBSPIPE_API_KEY` to
+the account's key. Do not enable auto-recharge, add a payment method, or create
+extra free accounts. The current SkillZea project's public anon key is also the server fallback; configure it explicitly if the project changes.
+If a JobsPipe key is configured it takes precedence over the generic adapter.
+The function requests just the supplied LinkedIn ID with a source filter and
+matches back to the exact LinkedIn URL. It rejects closed, missing, mismatched
+or incomplete records rather than guessing. Original JD text is retained within
+the existing 20,000-character database limit; longer records fail explicitly.
+The provider's logo may be missing or expire; no unrelated logo is substituted.
+Only company/job fields are stored, not hiring-team metadata. When a valid URL
+is pasted, a lookup starts automatically; the admin reviews the draft and
+publishes. Typing a URL manually still supports Fetch details.
+
+Docs: https://docs.jobspipe.dev/api-reference/filters
+Terms: https://jobspipe.dev/terms
+Acceptable-use policy: https://jobspipe.dev/acceptable-use
+
+## Configure a generic authorized data source
 
 LinkedIn restricts automated data extraction and the Job Posting API is not a
 public job-reading API. Use a job-data service that has the necessary authorization
@@ -17,7 +41,7 @@ appropriate permission.
 
 Set these server-side Netlify Functions environment variables:
 - `SUPABASE_ANON_KEY` (or `SUPABASE_PUBLISHABLE_KEY`): the existing project's public
-  client API key. `SUPABASE_URL` uses the current project if not set.
+  client API key. Optional for the current project (public key from app.js is the fallback). Required when replacing the Supabase project.
 - `LINKEDIN_JOB_DATA_URL`: a fixed HTTPS endpoint of your authorized provider/adapter.
 - `LINKEDIN_JOB_DATA_TOKEN`: that provider's server-side API credential.
 
