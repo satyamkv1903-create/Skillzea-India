@@ -145,3 +145,45 @@ test('smart paste produces editable draft without a provider, rejects duplicate 
  context.A.o.push({id:'existing-job',linkedin_job_id:'4493491457'});smartPasteLinkedIn();assert.match(feedback.textContent,/already listed/);
  link.value='https://example.test/jobs/view/4493491457/';smartPasteLinkedIn();assert.match(feedback.textContent,/full HTTPS LinkedIn/);
 });
+
+const jobsPipeFixture={data:[{id:4493491457,status:'active',job_title:'Social Media Marketing Intern',company:'Snapdeal',source_url:sample,url:sample,sources:[{provider:'linkedin',url:sample}],description:'A\n\nB\n• C',company_object:{logo:'https://example.test/logo.png'},location:'Gurugram, Haryana, India',salary_string:null,date_posted:'2026-12-20T00:00:00Z',hybrid:true}]};
+test('JobsPipe maps only the exact active LinkedIn posting, retaining full text and logo',()=>{
+ const {normalizeJobsPipe}=require('./netlify/functions/linkedin-import.js');
+ const result=normalizeJobsPipe(jobsPipeFixture,job);
+ assert.equal(result.linkedin_job_id,job.id);assert.equal(result.company,'Snapdeal');assert.equal(result.logo_url,'https://example.test/logo.png');
+ assert.equal(result.job_description,'A\n\nB\n• C');assert.equal(result.work_mode,'Hybrid');assert.equal(result.posted_at,'2026-12-20');assert.equal(result.pay_type,'Not specified');
+ for(const row of [{...jobsPipeFixture.data[0],id:1234567},{...jobsPipeFixture.data[0],status:'closed'},{...jobsPipeFixture.data[0],url:'https://example.test',source_url:null,sources:[]}]){
+  assert.equal(normalizeJobsPipe({data:[row]},job),null);
+ }
+ assert.throws(()=>normalizeJobsPipe({data:[{...jobsPipeFixture.data[0],description:''}]},job));
+ assert.throws(()=>normalizeJobsPipe({data:[{...jobsPipeFixture.data[0],description:'a'.repeat(20001)}]},job));
+});
+test('JobsPipe API uses a single documented source ID lookup, forwards no admin token and handles quota',async()=>{
+ const calls=[];const fetcher=async(url,opts)=>{
+  calls.push({url,opts});if(url.endsWith('/auth/v1/user'))return response({id:'user'});
+  if(url.endsWith('/rpc/is_admin'))return response(true);
+  return response(jobsPipeFixture);
+ };
+ const res=await handle(event(),{...cfg,jobsPipeKey:'jp_live_test'},fetcher);
+ assert.equal(res.statusCode,200);assert.equal(calls.length,3);
+ assert.equal(calls[2].url,'https://api.jobspipe.dev/v1/jobs/search');
+ assert.deepEqual(JSON.parse(calls[2].opts.body),{job_ids:['4493491457'],source_or:['linkedin'],limit:1});
+ assert.equal(calls[2].opts.headers.Authorization,'Bearer jp_live_test');
+ assert.equal(calls[2].opts.redirect,'error');assert.doesNotMatch(res.body,/jp_live_test|user.jwt.signature/);
+ const quota=async(url,opts)=>url.includes('jobspipe.dev')?response({error:'quota'},402):fetcher(url,opts);
+ assert.equal((await handle(event(),{...cfg,jobsPipeKey:'jp_live_test'},quota)).statusCode,429);
+ const empty=async(url,opts)=>url.includes('jobspipe.dev')?response({data:[]}):fetcher(url,opts);
+ assert.equal((await handle(event(),{...cfg,jobsPipeKey:'jp_live_test'},empty)).statusCode,404);
+ const admin=mock({admin:false});assert.equal((await handle(event(),{...cfg,jobsPipeKey:'jp_live_test'},admin.fetcher)).statusCode,403);assert.equal(admin.calls.length,2);
+});
+test('paste triggers exact URL fetch without a button click; typing and malformed URLs never trigger',()=>{
+ const timers=[];let errors=0;
+ const context=vm.createContext({URL,Date,esc:s=>String(s??''),ini:()=>'',ic:()=>'',A:{o:[]},$:()=>null,
+ clearTimeout(){},setTimeout:fn=>{timers.push(fn);return timers.length}});
+ vm.runInContext(fs.readFileSync('linkedin-opportunities.js','utf8')+'\npreviewLinkedIn=form=>form.test++; result={onLinkedInUrlInput}',context);
+ const form={isConnected:true,test:0},input={form,value:sample};
+ context.result.onLinkedInUrlInput(input,{inputType:'insertText'});assert.equal(timers.length,0);
+ context.result.onLinkedInUrlInput(input,{inputType:'insertFromPaste'});assert.equal(timers.length,1);timers.pop()();assert.equal(form.test,1);
+ input.value='https://evil.test/jobs/view/4493491457';context.result.onLinkedInUrlInput(input,{inputType:'insertFromPaste'});assert.equal(timers.length,0);
+ input.value=sample;context.result.onLinkedInUrlInput(input,{inputType:'insertFromPaste'});input.value='https://www.linkedin.com/jobs/view/1234567/';timers.pop()();assert.equal(form.test,1);
+});
