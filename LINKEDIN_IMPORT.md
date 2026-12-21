@@ -29,9 +29,17 @@ with a bearer token. It should return a JSON object with these exact fields:
 are left unknown, never inferred. Return 404/410 for unavailable/expired jobs.
 Provider credentials are never sent to the browser.
 
-Without the authorized source or if a fetch fails, the admin can open the
-original linked listing and enter an authorized description or an original
-summary. No automatic listing is published until reviewed.
+Without the authorized source or if a fetch fails, the admin can use **Smart
+Paste**: enter the LinkedIn URL, open the original listing, paste the job facts
+and description they may share (or an original summary), then click Autofill
+details. The parser runs locally in the admin's browser. It recognizes common
+job headers, explicit metadata labels and JD headings. A descriptive share URL
+can suggest the role and company, but a numeric URL alone contains no such data.
+Review all suggestions and fill any omissions before publishing. A logo is
+prefilled only when a safe HTTPS logo URL or clearly company-matched logo image
+is present in the pasted content; otherwise the card uses company initials.
+The original provider and manual options remain available. No automatic listing
+is published until reviewed.
 
 ## Rollout
 1. Apply the additive migration in `supabase/migrations/20261221170200_linkedin_opportunities.sql`

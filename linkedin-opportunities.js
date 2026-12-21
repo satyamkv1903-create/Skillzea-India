@@ -9,6 +9,87 @@ function linkedinJob(value) {
   return {id:match[1],url:'https://www.linkedin.com/jobs/view/'+match[1]+'/'};
  }catch{return null;}
 }
+// A descriptive share URL can suggest a title/company; a numeric URL contains
+// no job data. Never treat URL-derived suggestions as verified listing facts.
+function linkedinSlugDetails(value){
+ if(!linkedinJob(value))return {};
+ const path=new URL(value).pathname;
+ const match=path.match(/^\/jobs\/view\/(.+)-at-(.+)-[0-9]{6,20}\/?$/i);
+ if(!match)return {};
+ const clean=s=>s.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase()).slice(0,200);
+ return {title:clean(match[1]),company:clean(match[2])};
+}
+// Only the text/image metadata explicitly supplied by the administrator is
+// parsed. No fetch, login cookies, browser permissions, or background crawling.
+function parseLinkedInPaste(text,html='',url=''){
+ const lines=String(text||'').slice(0,40000).replace(/\r\n?/g,'\n').replace(/\u00a0/g,' ').split('\n').map(s=>s.trim());
+ const details=linkedinSlugDetails(url);
+ const limits={title:200,company:200,location:200,duration:100,stipend:150,logo_url:2048};
+ const labels={'job title':'title','role title':'title','title':'title','role':'title','company':'company','company name':'company','location':'location','duration':'duration','internship duration':'duration','stipend':'stipend','salary':'stipend','compensation':'stipend','company logo':'logo_url','company logo url':'logo_url','logo url':'logo_url','work mode':'work_mode','workplace type':'work_mode','pay type':'pay_type','posted date':'posted_at'};
+ let bodyStart=-1,firstBody='',headerEnd=lines.length;
+ const footer=/^(show more|show less|see more|see less|similar jobs|more jobs|people also viewed|meet the hiring team|about the company|job alert|set alert|sign in to apply|apply now|apply|easy apply|save)$/i;
+ const jd=/^(?:about the job|about the role|job description|role description|job summary|internship description|responsibilities|key responsibilities|what you.ll do)(?:\s*[:：]\s*(.*))?$/i;
+ const noise=/^(?:linkedin|jobs|share|save|apply|easy apply|show more options|promoted(?: by hirer)?|reposted|actively hiring|see who .+ has hired for this role|\d+\s+(?:applicants?|people clicked apply)|\d+\s+(?:hours?|days?|weeks?|months?)\s+ago)$/i;
+ const assigned=new Set();
+ const put=(key,value)=>{
+  if(!value)return;
+  if(key==='logo_url'){const logo=linkedinLogo(value);if(logo)details.logo_url=logo;return;}
+  if(key==='work_mode'){const m=value.match(/^(remote|hybrid|on[- ]?site|work from home)$/i);if(m)details.work_mode=/^hybrid$/i.test(m[1])?'Hybrid':/^(remote|work from home)$/i.test(m[1])?'Remote':'On-site';return;}
+  if(key==='pay_type'){const p=['Paid','Stipend','Unpaid'].find(x=>x.toLowerCase()===value.toLowerCase());if(p)details.pay_type=p;return;}
+  if(key==='posted_at'){if(/^\d{4}-\d{2}-\d{2}$/.test(value)){const date=new Date(value+'T00:00:00Z');if(!isNaN(date)&&date.toISOString().slice(0,10)===value)details.posted_at=value;}return;}
+  details[key]=value.slice(0,limits[key]);assigned.add(key);
+ };
+ // Explicit labels and a recognizable JD heading are preferred.
+ for(let i=0;i<lines.length;i++){
+  const line=lines[i],heading=line.match(jd);
+  if(heading){bodyStart=i+1;headerEnd=i;firstBody=heading[1]||'';if(/responsibilities|what you/i.test(line))firstBody=line;break;}
+  const label=line.match(/^([^:：]{1,30})\s*[:：]\s*(.+)$/);
+  if(label&&labels[label[1].toLowerCase().trim()])put(labels[label[1].toLowerCase().trim()],label[2].trim());
+ }
+ // The common copied job header lists role, company, and location before
+ // "About the job"; use only a short, recognizable header, never the JD.
+ if(bodyStart>=0){
+  const header=lines.slice(0,headerEnd).filter(l=>l&&!noise.test(l)&&!l.includes('https://')&&!/^.{1,30}[:：]/.test(l)&&l.length<=200);
+  const explicitLogo=header.find(l=>/\slogo$/i.test(l)&&l.length<100);
+  const roleIndex=header.findIndex(l=>/\b(intern(?:ship)?|trainee|apprentice|associate|analyst|developer|designer|engineer)\b/i.test(l)&&!(/\slogo$/i.test(l))&&!(/[.?!]$/.test(l)));
+  if(!assigned.has('title')&&roleIndex>=0)put('title',header[roleIndex]);
+  if(!assigned.has('company')){
+   if(explicitLogo)put('company',explicitLogo.replace(/\slogo$/i,''));
+   else if(roleIndex>=0){
+    const companyLine=header[roleIndex+1]?.split(/\s*[·•]\s*/)[0];
+    if(companyLine&&!/\b(?:ago|applicants?|remote|hybrid|on.site|internship)\b/i.test(companyLine)&&!companyLine.includes(',')&&!/[.?!]$/.test(companyLine))put('company',companyLine);
+   }
+  }
+  const locationLine=header.map(l=>l.split(/\s*[·•]\s*/)).flat().find(l=>l.includes(',')&&!/\b(?:applicants?|ago|hired)\b/i.test(l)&&l.length<=120);
+  if(!details.location&&locationLine)put('location',locationLine);
+  if(!details.work_mode){const mode=header.map(l=>l.split(/\s*[·•]\s*/)).flat().find(l=>/^(remote|hybrid|on[- ]?site|work from home)$/i.test(l));if(mode)put('work_mode',mode);}
+  let end=lines.findIndex((l,i)=>i>=bodyStart&&footer.test(l));if(end<0)end=lines.length;
+  details.job_description=[firstBody,...lines.slice(bodyStart,end)].join('\n').trim().slice(0,20000);
+  for(const line of lines.slice(bodyStart,end)){
+   const label=line.match(/^([^:：]{1,30})\s*[:：]\s*(.+)$/);
+   const key=label&&labels[label[1].toLowerCase().trim()];
+   if(['duration','stipend','pay_type','work_mode'].includes(key)&&!details[key])put(key,label[2].trim());
+  }
+ }else{
+  // Plain original summary without a JD heading: strip only known metadata;
+  // do not guess a role/company from unrestricted prose.
+  details.job_description=lines.filter(l=>{const m=l.match(/^([^:：]{1,30})\s*[:：]/);return !m||!labels[m[1].toLowerCase().trim()];}).join('\n').trim().slice(0,20000);
+ }
+ // A rich-text clipboard may contain the employer logo, but only accept
+ // explicitly company-matched logo alt metadata. No HTML is rendered or loaded.
+ if(!details.logo_url&&details.company&&html){
+  const company=details.company.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');
+  const tags=String(html).slice(0,200000).match(/<img\b[^>]{0,4096}>/gi)||[];
+  for(const tag of tags){
+   const attr=name=>tag.match(new RegExp('(?:^|\\s)'+name+'\\s*=\\s*(?:"([^"]*)"|\'([^\']*)\')','i'))?.slice(1).find(v=>v!==undefined);
+   const alt=attr('alt')||'';
+   if(company&&/\blogo\b/i.test(alt)&&alt.toLowerCase().replace(/\blogo\b/g,'').replace(/[^\p{L}\p{N}]+/gu,'')===company){
+    const logo=linkedinLogo((attr('src')||'').replace(/&amp;/g,'&'));if(logo){details.logo_url=logo;break;}
+   }
+  }
+ }
+ return details;
+}
 function isLinkedInOpportunity(item){return item?.source==='linkedin'&&!!linkedinJob(item.apply_link);}
 function linkedinLogo(value){
  try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port?u.href:'';}catch{return '';}
@@ -45,11 +126,39 @@ function openLinkedInJD(item){
 function linkedinAdminMarkup(){return `<section class="sec li-import-panel">
  <div class="li-import-heading"><span class="li-import-icon">${ic('linkedin')}</span><div><h3>Import from LinkedIn</h3><p>Paste a job URL. Review the listing before it goes live.</p></div></div>
  <form id="linkedin-link-form" class="li-link-form" onsubmit="event.preventDefault();previewLinkedIn(this)">
-  <label for="linkedin-url">LinkedIn internship URL</label><div class="li-link-input"><input id="linkedin-url" name="url" type="url" required maxlength="2000" placeholder="https://www.linkedin.com/jobs/view/…" autocomplete="off"><button class="btn" type="submit">Fetch details</button></div>
-  <div class="li-import-help"><p id="linkedin-feedback" role="status" aria-live="polite">Fetch details from a connected data source, or enter them manually and publish.</p><button class="text-button" type="button" onclick="manualLinkedIn()">Enter details manually</button></div>
- </form><div id="linkedin-preview" hidden></div>
+  <label for="linkedin-url">LinkedIn internship URL</label><div class="li-link-input"><input id="linkedin-url" name="url" type="url" oninput="updateLinkedInOriginal(this)" required maxlength="2000" placeholder="https://www.linkedin.com/jobs/view/…" autocomplete="off"><button class="btn" type="submit">Fetch details</button></div>
+  <div class="li-import-help"><p id="linkedin-feedback" role="status" aria-live="polite">Fetch from a connected source, or use Smart Paste without an API.</p><button class="text-button" type="button" onclick="manualLinkedIn()">Enter details manually</button></div>
+ </form>
+ <div class="li-smart-paste">
+  <div class="li-smart-heading"><div><strong>Smart Paste</strong><p>Copy the job details you can share from the original listing or employer and paste them once. We’ll fill the fields for you.</p></div><a id="linkedin-original-link" class="text-button" target="_blank" rel="noopener noreferrer" hidden>Open original listing ↗</a></div>
+  <label for="linkedin-paste" class="sr-only">Job details</label>
+  <textarea id="linkedin-paste" rows="5" maxlength="40000" placeholder="Paste role, company, location and the job description or your summary…" onpaste="captureLinkedInPaste(event)" oninput="updateLinkedInPaste(this)"></textarea>
+  <div class="li-smart-actions"><button class="btn" type="button" onclick="smartPasteLinkedIn()">Autofill details</button><small class="mut">No API or LinkedIn login needed. Review before publishing.</small></div>
+ </div><div id="linkedin-preview" hidden></div>
  </section>`;}
 let linkedinPreviewRequest=0;
+let linkedinClipboard={html:'',text:''};
+function updateLinkedInOriginal(input){
+ const link=$('#linkedin-original-link'),job=linkedinJob(input.value);
+ if(link){link.hidden=!job;if(job)link.href=job.url;else link.removeAttribute('href');}
+}
+function captureLinkedInPaste(event){
+ linkedinClipboard={html:event.clipboardData?.getData('text/html')||'',text:event.clipboardData?.getData('text/plain')||''};
+}
+function updateLinkedInPaste(input){
+ if(input.value.trim()!==linkedinClipboard.text.trim())linkedinClipboard={html:'',text:''};
+}
+function smartPasteLinkedIn(){
+ const input=$('#linkedin-url'),paste=$('#linkedin-paste'),feedback=$('#linkedin-feedback');
+ const job=linkedinJob(input?.value);
+ if(!job){feedback.textContent='Use a full HTTPS LinkedIn job listing URL.';return;}
+ if(linkedinDuplicate(job.id)){feedback.textContent='This LinkedIn job is already listed.';return;}
+ if(!paste?.value.trim()){feedback.textContent='Paste job details or your summary into Smart Paste first.';paste?.focus();return;}
+ ++linkedinPreviewRequest;
+ const details=parseLinkedInPaste(paste.value,linkedinClipboard.text.trim()===paste.value.trim()?linkedinClipboard.html:'',input.value);
+ feedback.textContent='Draft autofilled from your paste. Confirm the original listing, fill missing fields, and review before publishing.';
+ renderLinkedInPreview(job,details);
+}
 function linkedinDuplicate(id,exceptId){return (A.o||[]).some(o=>o.id!==exceptId&&String(o.linkedin_job_id||linkedinJob(o.apply_link)?.id||'')===id);}
 function renderLinkedInPreview(job,details={},editId=''){
  const target=$('#linkedin-preview');if(!target)return;
@@ -76,14 +185,14 @@ function editLinkedIn(id){
  const item=(A.o||[]).find(o=>o.id===id&&isLinkedInOpportunity(o));
  const job=linkedinJob(item?.apply_link),input=$('#linkedin-url'),feedback=$('#linkedin-feedback');
  if(!job||!input||!feedback)return;
- ++linkedinPreviewRequest;input.value=job.url;feedback.textContent='Update the details below and save changes.';
+ ++linkedinPreviewRequest;input.value=job.url;updateLinkedInOriginal(input);feedback.textContent='Update the details below and save changes.';
  renderLinkedInPreview(job,item,item.id);input.scrollIntoView({block:'center',behavior:'smooth'});input.focus({preventScroll:true});
 }
 function manualLinkedIn(){
  const job=linkedinJob($('#linkedin-url')?.value), feedback=$('#linkedin-feedback');
  if(!job){if(feedback)feedback.textContent='Use a full HTTPS LinkedIn job listing URL.';return;}
  if(linkedinDuplicate(job.id)){feedback.textContent='This LinkedIn job is already listed.';return;}
- ++linkedinPreviewRequest;feedback.textContent='Enter the details below. You can open the original listing for reference.';renderLinkedInPreview(job);
+ ++linkedinPreviewRequest;feedback.textContent='Enter the details below. You can open the original listing for reference.';renderLinkedInPreview(job,linkedinSlugDetails($('#linkedin-url')?.value));
 }
 async function previewLinkedIn(form){
  const feedback=$('#linkedin-feedback'),job=linkedinJob(form.elements.url.value),button=form.querySelector('[type=submit]'),preview=$('#linkedin-preview');
@@ -101,8 +210,8 @@ async function previewLinkedIn(form){
   feedback.textContent='Details fetched. Check any missing fields and publish when ready.';renderLinkedInPreview(job,result.job);
  }catch(error){
   if(request!==linkedinPreviewRequest||!form.isConnected||linkedinJob(form.elements.url.value)?.id!==job.id)return;
-  feedback.textContent=error.message==='Failed to fetch'||error.name==='TimeoutError'?'Fetch is unavailable. Enter the details manually.':error.message;
-  renderLinkedInPreview(job);
+  feedback.textContent='Automatic fetch unavailable. Use Smart Paste below, or complete the draft manually.';
+  renderLinkedInPreview(job,linkedinSlugDetails(form.elements.url.value));
  }finally{if(form.isConnected){button.disabled=false;button.textContent='Fetch details';}}
 }
 async function publishLinkedIn(form){
